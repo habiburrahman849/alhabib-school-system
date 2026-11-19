@@ -39,7 +39,7 @@ class SchoolAccessTests(TestCase):
         dashboard = self.client.get(reverse('accounts:teacher_dashboard'))
         self.assertContains(dashboard, 'My Dashboard')
         self.assertNotContains(dashboard, 'System &amp; Security')
-        self.assertContains(self.client.get(reverse('accounts:teacher_placeholder', args=['attendance'])),
+        self.assertContains(self.client.get(reverse('accounts:teacher_placeholder', args=['attendance']), follow=True),
                             'Check In / Check Out')
         for route, args in [
             ('accounts:principal', []), ('accounts:accountant', []), ('accounts:users', []),

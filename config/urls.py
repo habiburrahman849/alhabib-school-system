@@ -11,6 +11,8 @@ urlpatterns = [
     path('', include('accounts.urls')),
     path('academics/', include('academics.urls')),
     path('students/', include('students.urls')),
+    path('staff/', include('staff.urls')),
+    path('attendance/', include('attendance.urls')),
 ]
 
 handler403 = forbidden

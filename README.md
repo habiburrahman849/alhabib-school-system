@@ -105,3 +105,35 @@ Under **Class Strength & Roster**, use **Assign staff** to select a teacher or h
 | `templates/students/`, `static/students/`, `templates/school/base.html` | Directory, admission, profiles, print styling, and offline interactions |
 | `students/roster.py`, `students/exports.py`, `accounts/migrations/0002_registration_settings.py` | Class strength, Word export, and registration settings |
 | `students/management/commands/seed_phase2.py`, `students/tests.py` | Demo data and PostgreSQL workflow coverage |
+
+## Phase 3 staff, assignments, attendance, and holidays
+
+```powershell
+Set-Location D:\School\alhabib_school
+.\venv\Scripts\python.exe manage.py makemigrations
+.\venv\Scripts\python.exe manage.py migrate
+.\venv\Scripts\python.exe manage.py test
+.\venv\Scripts\python.exe manage.py runserver
+```
+
+On a demo database with a current academic year, use the following command to add fictional staff, assignments, and attendance. Rerunning it preserves existing records. Run `seed_phase1` first if the demo database still needs its initial academics setup.
+
+```powershell
+.\venv\Scripts\python.exe manage.py seed_phase3
+```
+
+1. As an Admin, open **Staff & Attendance → Staff Directory → Add staff**. Final submission requires a passport-size photo, both sides of the CNIC, and a CV for every staff type. **Save as Draft** is available on every step, and **Drafts** resumes both new records and pending edits to existing staff. Open **Attachments** on the staff profile to view or download saved files.
+2. To create an account during setup, select **Yes** under **Create Portal Login Account?**. The confirmation screen displays the generated temporary password once. Teachers receive teacher access. Other staff can use their own dashboard and notifications. Existing Teacher accounts can still be linked from the staff profile.
+3. Open **Print Profile** from the confirmation screen or staff profile to print the A4 school letterhead with the passport photo, document checklist, and Principal’s signature and stamp box.
+4. Under **Teacher Assignments**, add a class, section, subject, and year assignment. Set the section’s head teacher there to show that name in **Students → Class Strength & Roster**.
+5. As the linked Teacher, use **Check In** and **Check Out** on My Dashboard or My Attendance. Those pages show your own attendance and classes.
+6. As an Admin, use **Attendance Board** to record or correct staff attendance. Enter a reason for each correction. **Hours Ranking** counts Present and Late records on working days. Add school holidays under **Holidays**.
+
+The migration adds a 09:00 late cutoff and six expected working hours per day when those settings are missing. Saturdays count as working days. Sundays and recorded holidays are excluded from ranking and absence alerts.
+
+For automatic jobs, use Windows Task Scheduler on the school server with the host set to Pakistan Standard Time. Set **Program/script** to `D:\School\alhabib_school\venv\Scripts\python.exe` and **Start in** to `D:\School\alhabib_school`. Use the same PostgreSQL configuration as the portal.
+
+| Arguments | Daily trigger | Result |
+| --- | --- | --- |
+| `manage.py close_open_attendance` | 23:30 Karachi time | Adds a missing check-out remark for Admin review |
+| `manage.py send_absent_alert` | After the school's daily check-in window | Sends one in-app summary per Admin on working days when teachers have missing attendance records |

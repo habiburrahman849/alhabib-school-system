@@ -1,0 +1,9 @@
+<section class="phase3-block">
+  <h2>Assigned classes</h2>
+  <div class="panel table-scroll"><table aria-label="Assigned classes">
+    <thead><tr><th scope="col">Academic year</th><th scope="col">Class / section</th><th scope="col">Subject</th></tr></thead>
+    <tbody>{% for assignment in teacher_assignments %}
+      <tr><td>{{ assignment.academic_year.year_name }}</td><th scope="row">{{ assignment.school_class }} / {{ assignment.section.section_name }}</th><td>{{ assignment.subject }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="empty-state">No classes assigned yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>

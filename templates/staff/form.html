@@ -1,0 +1,18 @@
+{% extends "staff/base.html" %}
+{% block content %}
+<div class="page-heading">
+  <a class="back-link" href="{{ back_url }}">{% include "school/icon.html" with name="arrow-left" %} Back</a>
+  <h1>{{ page_title }}</h1>{% if description %}<p>{{ description }}</p>{% endif %}
+</div>
+{% include "school/tabs.html" with items=phase3_tabs label="Staff and attendance" %}
+<form class="panel phase3-form" method="post" data-phase3-form{% if placement %} data-phase3-placement{% endif %}>
+  {% csrf_token %}
+  {% if mode %}<input type="hidden" name="mode" value="{{ mode }}">{% endif %}
+  <div class="phase3-fields">{% include "students/fields.html" %}</div>
+  <div class="form-actions">
+    <button class="button button-primary" type="submit">{{ submit_label|default:"Save" }}</button>
+    <a class="button" href="{{ back_url }}">Cancel</a>
+    {% if alternate_url %}<a class="back-link" href="{{ alternate_url }}">{{ alternate_label }}</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

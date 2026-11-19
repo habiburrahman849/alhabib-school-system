@@ -1,0 +1,29 @@
+.phase3-form, .phase3-card { padding: 16px; }
+.phase3-form { max-width: 800px; }
+.phase3-fields, .phase3-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; }
+.phase3-fields .field { margin: 0; min-width: 0; }
+.phase3-fields > .errorlist, .phase3-fields .field:has(textarea) { grid-column: 1 / -1; }
+.phase3-form .required-marker { color: #b91c1c; font-weight: 750; }
+.phase3-form [aria-invalid="true"] { border-color: #b91c1c; }
+.phase3-filters { align-items: end; }
+.phase3-filters > div { min-width: 0; max-width: 100%; }
+.phase3-filters label { display: block; margin-bottom: 4px; font-size: .82rem; font-weight: 650; color: var(--muted); }
+.phase3-actions, .phase3-clock-header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.staff-directory-views { margin: 0 0 12px; }
+.staff-profile-photo { margin: 10px 0; }
+.staff-portrait { object-fit: cover; border-radius: var(--small-radius); }
+.phase3-clock-header { justify-content: space-between; margin-bottom: 13px; }
+.phase3-clock-header p, .phase3-note { margin-top: 5px; font-size: .88rem; }
+.phase3-clock-actions { margin-top: 14px; }
+.phase3-card h2, .phase3-block > h2 { margin-bottom: 8px; }
+.phase3-block { margin-block: 20px; }
+.phase3-details dt { color: var(--muted); font-size: .82rem; font-weight: 650; }
+.phase3-details dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.phase3-record-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.clock-button { background: #166534; color: #fff; border-color: #166534; }
+.clock-button:not(:disabled):hover { background: #14532d; border-color: #14532d; }
+.clock-button:disabled { background: #f3f4f6; color: #6b7280; border-color: #e5e7eb; cursor: default; }
+@media (max-width: 540px) {
+  .phase3-fields { grid-template-columns: minmax(0, 1fr); }
+  .phase3-filters > div { flex: 1 1 140px; }
+}

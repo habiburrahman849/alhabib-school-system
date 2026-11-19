@@ -1,0 +1,16 @@
+{% extends "staff/base.html" %}
+{% block content %}
+<div class="page-heading split"><div><h1>{{ page_title }}</h1><p>Scheduled holidays are in addition to the regular Sunday closure.</p></div>
+  <a class="button button-primary" href="{% url 'attendance:add_holiday' %}">{% include "school/icon.html" with name="plus" %} Add holiday</a>
+</div>
+{% include "school/tabs.html" with items=phase3_tabs label="Staff and attendance" %}
+<div class="panel">
+  <div class="table-scroll"><table aria-label="School holidays">
+    <thead><tr><th scope="col">Date</th><th scope="col">Holiday</th></tr></thead>
+    <tbody>{% for holiday in page %}
+      <tr><td>{{ holiday.holiday_date|date:"l, d M Y" }}</td><th scope="row">{{ holiday.title }}</th></tr>
+    {% empty %}<tr><td colspan="2" class="empty-state">No school holidays saved.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</div>
+{% endblock %}

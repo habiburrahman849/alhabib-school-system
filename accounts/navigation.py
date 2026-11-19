@@ -38,7 +38,13 @@ def school_navigation(request):
                 link('Guardians & Visits', 'students:guardians'),
                 link('Class Strength & Roster', 'students:roster'),
             ]),
-            ('Staff & Attendance', 'clock', link('Staff & Attendance', 'accounts:admin_placeholder', 'staff', phase='Phase 3')),
+            ('Staff & Attendance', 'clock', [
+                link('Staff Directory', 'staff:directory'),
+                link('Teacher Assignments', 'staff:assignments'),
+                link('Attendance Board', 'attendance:board'),
+                link('Hours Ranking', 'attendance:ranking'),
+                link('Holidays', 'attendance:holidays'),
+            ]),
             ('Fees & Finance', 'wallet', link('Fees & Finance', 'accounts:admin_placeholder', 'finance', phase='Phase 4')),
             ('Exams & Documents', 'file', link('Exams & Documents', 'accounts:admin_placeholder', 'exams', phase='5–6')),
             ('System & Security', 'shield', [
@@ -46,18 +52,28 @@ def school_navigation(request):
                 link('Audit Log', 'accounts:audit_log'), notice,
             ]),
         ]
-    else:
+    elif role == 'Teacher':
         groups = [
             ('My Dashboard', 'dashboard', link('My Dashboard', 'accounts:teacher_dashboard')),
             ('Students', 'users', link('Students', 'students:directory')),
-            ('Attendance', 'clock', [link('Check In / Check Out', 'accounts:teacher_placeholder', 'attendance')]),
-            ('Academics', 'book', [link('My Classes & Timetable', 'accounts:teacher_placeholder', 'academics')]),
+            ('Attendance', 'clock', [link('Check In / Check Out', 'attendance:mine')]),
+            ('Academics', 'book', [link('My Classes', 'staff:my_assignments')]),
             ('Weekly Tests & Marks', 'file', link('Weekly Tests & Marks', 'accounts:teacher_placeholder', 'marks', phase='Phase 5')),
+            ('Notifications', 'bell', notice),
+        ]
+    else:
+        groups = [
+            ('My Dashboard', 'dashboard', link('My Dashboard', 'staff:portal')),
             ('Notifications', 'bell', notice),
         ]
     path = request.path
     student_directory = reverse('students:directory')
     student_admin_pages = tuple(reverse(f'students:{key}') for key in ('enrollments', 'guardians', 'roster'))
+    staff_directory = reverse('staff:directory')
+    assignments_url = reverse('staff:assignments')
+    section_heads = f'{staff_directory}sections/'
+    board_url = reverse('attendance:board')
+    board_subpages = tuple(reverse(f'attendance:{key}') for key in ('ranking', 'holidays', 'mine'))
     navigation = []
     for label, icon, entries in groups:
         grouped = isinstance(entries, list)
@@ -65,6 +81,12 @@ def school_navigation(request):
         for item in items:
             item['active'] = path.startswith(item['url'])
             if item['url'] == student_directory and path.startswith(student_admin_pages):
+                item['active'] = False
+            if item['url'] == staff_directory and path.startswith((assignments_url, section_heads)):
+                item['active'] = False
+            if item['url'] == assignments_url and path.startswith(section_heads):
+                item['active'] = True
+            if item['url'] == board_url and path.startswith(board_subpages):
                 item['active'] = False
         navigation.append((label, icon, items, grouped, any(item['active'] for item in items)))
     for tab in system_tabs + dashboard_tabs:

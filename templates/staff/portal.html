@@ -1,0 +1,11 @@
+{% extends "staff/base.html" %}
+{% block content %}
+<div class="page-heading"><h1>{{ page_title }}</h1></div>
+<section class="panel phase3-card">
+  {% if staff %}
+    <h2>{{ staff.full_name }}</h2>
+    <p>{{ staff.staff_code }} · {{ staff.get_staff_type_display }}</p>
+  {% endif %}
+  <a class="back-link" href="{% url 'accounts:notifications' %}">School notifications</a>
+</section>
+{% endblock %}

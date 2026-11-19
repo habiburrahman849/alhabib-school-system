@@ -1,0 +1,9 @@
+{% extends "staff/base.html" %}
+{% load static %}
+{% block page_assets %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'students/students.css' %}">
+  <link rel="stylesheet" href="{% static 'staff/wizard.css' %}">
+  <script src="{% static 'students/students.js' %}" defer></script>
+  <script src="{% static 'staff/wizard.js' %}" defer></script>
+{% endblock %}

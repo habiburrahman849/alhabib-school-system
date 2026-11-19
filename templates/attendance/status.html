@@ -1,0 +1,3 @@
+{% if entry %}
+  <span class="badge{% if entry.status == 'Present' %} badge-success{% elif entry.status == 'Late' %} badge-warning{% elif entry.status == 'Absent' %} badge-danger{% endif %}">{{ entry.get_status_display }}</span>
+{% else %}<span class="badge">No record</span>{% endif %}

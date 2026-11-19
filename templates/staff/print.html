@@ -1,0 +1,58 @@
+{% extends "staff/wizard_base.html" %}
+{% block title %}Staff profile · {{ staff.full_name }}{% endblock %}
+{% block body %}
+<main class="student-print">
+  <div class="print-controls">
+    <a class="back-link" href="{% url 'staff:profile' staff.pk %}">Back to staff profile</a>
+    {% if auto_print %}<button class="button button-primary" type="button" data-print data-auto-print>Print / Save PDF</button>
+    {% else %}<a class="button button-primary" href="?print=1">Print / Save PDF</a>{% endif %}
+  </div>
+  <article class="print-sheet admission-letter">
+    <header class="print-header staff-print-letterhead">
+      <div><h2>{{ letterhead.SchoolName|default:"Al-Habib School" }}</h2>
+        {% if letterhead.Address %}<p>{{ letterhead.Address|linebreaksbr }}</p>{% endif %}
+        {% if letterhead.Phone %}<p>{{ letterhead.Phone }}</p>{% endif %}
+        <h1>Staff Profile</h1>
+      </div>
+      <div class="admission-photo-box">
+        {% if staff.photo %}<img src="{% url 'staff:document' staff.pk 'photo' %}" alt="{{ staff.full_name }}">
+        {% else %}<span>Passport photo</span>{% endif %}
+      </div>
+    </header>
+    <section><h2>Basic details</h2>
+      <dl class="record-details">
+        <div><dt>Name</dt><dd>{{ staff.full_name }}</dd></div>
+        <div><dt>Staff code</dt><dd>{{ staff.staff_code }}</dd></div>
+        <div><dt>Role / status</dt><dd>{{ staff.get_staff_type_display }} · {{ staff.get_status_display }}</dd></div>
+        <div><dt>Father name</dt><dd>{{ staff.father_name|default:"—" }}</dd></div>
+        <div><dt>Gender</dt><dd>{{ staff.get_gender_display|default:"—" }}</dd></div>
+        <div><dt>Date of birth</dt><dd>{{ staff.date_of_birth|date:"d M Y"|default:"—" }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ staff.phone }}</dd></div>
+        <div><dt>Join date</dt><dd>{{ staff.join_date|date:"d M Y"|default:"—" }}</dd></div>
+        <div><dt>Address</dt><dd>{{ staff.address|default:"—"|linebreaksbr }}</dd></div>
+      </dl>
+    </section>
+    <section><h2>Qualifications &amp; experience</h2>
+      <dl class="record-details">
+        <div><dt>Qualification</dt><dd>{{ staff.qualification|default:"—" }}</dd></div>
+        <div><dt>Specialization</dt><dd>{{ staff.specialization|default:"—" }}</dd></div>
+        <div><dt>Professional qualification</dt><dd>{{ staff.professional_qualification|default:"—" }}</dd></div>
+        {% if staff.has_experience %}
+          <div><dt>Previous institution</dt><dd>{{ staff.previous_institution }}</dd></div>
+          <div><dt>Years of experience</dt><dd>{{ staff.experience_years }}</dd></div>
+          <div><dt>Previous designation</dt><dd>{{ staff.previous_designation|default:"—" }}</dd></div>
+        {% endif %}
+      </dl>
+    </section>
+    <section><h2>Attached Documents Checklist</h2>
+      <table class="letter-document-table staff-print-checklist">
+        <thead><tr><th scope="col">Document</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for label, attached in checklist %}
+          <tr><th scope="row">{{ label }}</th><td>{{ attached|yesno:"Attached,Not attached" }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    </section>
+    <div class="principal-stamp"><strong>Principal Signature &amp; Official Stamp</strong></div>
+  </article>
+</main>
+{% endblock %}

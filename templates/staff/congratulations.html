@@ -1,0 +1,24 @@
+{% extends "staff/wizard_base.html" %}
+{% block content %}
+<div class="page-heading admission-heading">
+  {% include "staff/back_to_staff.html" %}
+  <h1>Congratulations!</h1>
+</div>
+<section class="panel wizard-success">
+  <h2>{{ staff.full_name }}</h2>
+  <p>{{ staff.staff_code }} · {{ staff.get_staff_type_display }}{% if staff.specialization %} · {{ staff.specialization }}{% endif %}</p>
+  {% if temporary_password %}
+    <div class="notice">
+      <h3>Portal credentials</h3>
+      <p>Username <strong>{{ portal_username }}</strong></p>
+      <p>Temporary password <code>{{ temporary_password }}</code></p>
+      <p>Copy this password now. The staff member must change it on first sign-in.</p>
+    </div>
+  {% endif %}
+  <div class="form-actions wizard-actions">
+    <a class="button wizard-green" href="{% url 'staff:profile' staff.pk %}">View Staff Profile</a>
+    <a class="button wizard-green" href="{% url 'staff:print' staff.pk %}?print=1">Print Profile</a>
+    <a class="button wizard-green" href="{% url 'staff:add' %}">Add Another Staff</a>
+  </div>
+</section>
+{% endblock %}

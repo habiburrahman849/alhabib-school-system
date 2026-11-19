@@ -6,6 +6,7 @@ class UserProfile(models.Model):
     ROLE_CHOICES = [
         ('Admin', 'Admin (Principal / Accountant / Clerk)'),
         ('Teacher', 'Teacher'),
+        ('Staff', 'Staff'),
     ]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
@@ -14,6 +15,8 @@ class UserProfile(models.Model):
     must_change_password = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    staff = models.OneToOneField('staff.Staff', null=True, blank=True, on_delete=models.SET_NULL, related_name='user_profile')
 
     def __str__(self):
         return f"{self.user.username} ({self.role})"

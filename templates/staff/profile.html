@@ -1,0 +1,84 @@
+{% extends "staff/base.html" %}
+{% block content %}
+<div class="page-heading split">
+  <div><a class="back-link" href="{% url 'staff:directory' %}">{% include "school/icon.html" with name="arrow-left" %} Staff Directory</a>
+    <h1>{{ staff.full_name }}</h1><p>{{ staff.staff_code }} · {{ staff.get_staff_type_display }} · {{ staff.get_status_display }}</p>
+  </div>
+  <div class="phase3-actions">
+    <a class="button button-primary" href="{% url 'staff:edit' staff.pk %}">Edit staff</a>
+    <a class="button" href="{% url 'staff:print' staff.pk %}?print=1">Print Profile</a>
+    {% if staff.is_active %}
+      {% if staff.staff_type == 'Teacher' and not staff.user_profile %}
+        <a class="button" href="{% url 'staff:account' staff.pk %}">Link account</a>
+        <a class="button" href="{% url 'staff:account' staff.pk %}?mode=create">Create teacher account</a>
+      {% endif %}
+      <a class="button" href="{% url 'staff:deactivate' staff.pk %}">Deactivate</a>
+    {% endif %}
+  </div>
+</div>
+{% include "school/tabs.html" with items=phase3_tabs label="Staff and attendance" %}
+<section class="panel phase3-card">
+  <h2>Staff details</h2>
+  {% if staff.photo %}
+    <div class="staff-profile-photo">
+      <a href="{% url 'staff:document' staff.pk 'photo' %}" target="_blank" rel="noopener" aria-label="View passport photo (opens in a new tab)">
+        <img src="{% url 'staff:document' staff.pk 'photo' %}" width="98" height="126" alt="{{ staff.full_name }}" class="staff-portrait">
+      </a>
+    </div>
+  {% endif %}
+  <dl class="phase3-details">
+    <div><dt>Father name</dt><dd>{{ staff.father_name|default:"—" }}</dd></div>
+    <div><dt>Gender</dt><dd>{{ staff.get_gender_display|default:"—" }}</dd></div>
+    <div><dt>Date of birth</dt><dd>{{ staff.date_of_birth|date:"d M Y"|default:"—" }}</dd></div>
+    <div><dt>Address</dt><dd>{{ staff.address|default:"—"|linebreaksbr }}</dd></div>
+    <div><dt>CNIC</dt><dd>{{ staff.cnic }}</dd></div>
+    <div><dt>Phone</dt><dd>{{ staff.phone }}</dd></div>
+    <div><dt>Email</dt><dd>{{ staff.email|default:"—" }}</dd></div>
+    <div><dt>Qualification</dt><dd>{{ staff.qualification|default:"—" }}</dd></div>
+    <div><dt>Specialization</dt><dd>{{ staff.specialization|default:"—" }}</dd></div>
+    <div><dt>Degree title</dt><dd>{{ staff.degree_title|default:"—" }}</dd></div>
+    <div><dt>University / board</dt><dd>{{ staff.university_board|default:"—" }}</dd></div>
+    <div><dt>Passing year</dt><dd>{{ staff.passing_year|default_if_none:"—" }}</dd></div>
+    <div><dt>Professional qualification</dt><dd>{{ staff.professional_qualification|default:"—" }}</dd></div>
+    {% if staff.has_experience %}
+      <div><dt>Previous institution</dt><dd>{{ staff.previous_institution }}</dd></div>
+      <div><dt>Years of experience</dt><dd>{{ staff.experience_years }}</dd></div>
+      <div><dt>Previous designation</dt><dd>{{ staff.previous_designation|default:"—" }}</dd></div>
+      <div><dt>Experience remarks</dt><dd>{{ staff.experience_remarks|default:"—"|linebreaksbr }}</dd></div>
+    {% endif %}
+    <div><dt>Join date</dt><dd>{{ staff.join_date|date:"d M Y" }}</dd></div>
+    <div><dt>Leave date</dt><dd>{{ staff.leave_date|date:"d M Y"|default:"—" }}</dd></div>
+    <div><dt>Basic salary (PKR)</dt><dd>{{ staff.basic_salary }}</dd></div>
+    <div><dt>Allowances (PKR)</dt><dd>{{ staff.allowances }}</dd></div>
+    <div><dt>Total monthly salary (PKR)</dt><dd>{{ staff.total_salary }}</dd></div>
+    {% if staff.bank_name or staff.bank_account_no %}
+      <div><dt>Bank name</dt><dd>{{ staff.bank_name|default:"—" }}</dd></div>
+      <div><dt>Bank account no.</dt><dd>{{ staff.bank_account_no|default:"—" }}</dd></div>
+    {% endif %}
+    <div><dt>Rating</dt><dd>{{ staff.rating|default_if_none:"—" }}</dd></div>
+    <div><dt>Portal account</dt><dd>{{ staff.user_profile.user.username|default:"Unlinked" }}</dd></div>
+    {% if staff.remarks %}<div><dt>Remarks</dt><dd>{{ staff.remarks|linebreaksbr }}</dd></div>{% endif %}
+  </dl>
+</section>
+{% if documents %}
+  <section class="panel phase3-card phase3-block">
+    <h2>Attachments</h2>
+    <dl class="phase3-details">
+      {% for name, label, entry in documents %}
+        {% url 'staff:document' staff.pk name as document_url %}
+        <div>
+          <dt>{{ label }}</dt>
+          <dd>{{ entry.filename }}</dd>
+          <dd class="phase3-actions">
+            <a class="button button-small" href="{{ document_url }}?preview=1" target="_blank" rel="noopener" aria-label="View {{ label }} (opens in a new tab)">View</a>
+            <a class="button button-small" href="{{ document_url }}?download=1" aria-label="Download {{ label }}">Download</a>
+          </dd>
+        </div>
+      {% endfor %}
+    </dl>
+  </section>
+{% endif %}
+{% if staff.staff_type == 'Teacher' %}
+  {% include "attendance/teacher_assignments.html" with teacher_assignments=assignments %}
+{% endif %}
+{% endblock %}

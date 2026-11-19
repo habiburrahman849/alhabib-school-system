@@ -101,14 +101,17 @@ def password_change(request):
 
 @login_required
 def dashboard(request):
-    page = 'principal' if school_role(request.user) == 'Admin' else 'teacher_dashboard'
-    return redirect(f'accounts:{page}')
+    role = school_role(request.user)
+    if role == 'Staff':
+        return redirect('staff:portal')
+    return redirect('accounts:principal' if role == 'Admin' else 'accounts:teacher_dashboard')
 
 
-def overview(request, page_title, stats, next_steps, dashboard_name):
+def overview(request, page_title, stats, next_steps, dashboard_name, **details):
     return render(request, 'accounts/dashboard.html', {
         'page_title': page_title, 'section': 'Dashboards' if dashboard_name != 'teacher' else '',
         'stats': stats, 'next_steps': next_steps, 'dashboard_name': dashboard_name,
+        **details,
     })
 
 
@@ -142,15 +145,19 @@ def accountant(request):
 
 @teacher_required
 def teacher_dashboard(request):
+    from attendance.selectors import teacher_attendance_context
+
     current_year = AcademicYear.objects.filter(is_current=True).first()
+    attendance = teacher_attendance_context(request.user)
+    attendance['attendance_entries'] = attendance.pop('teacher_history')[:5]
     return overview(request, 'My Dashboard', [
         ('Current academic year', current_year.year_name if current_year else 'Not set'),
         ('Unread notifications', request.user.notifications.filter(is_read=False).count()),
     ], [
-        ('Attendance', 'Check In / Check Out', reverse('accounts:teacher_placeholder', args=['attendance'])),
-        ('Academics', 'My Classes & Timetable', reverse('accounts:teacher_placeholder', args=['academics'])),
+        ('Attendance', 'Check In / Check Out', reverse('attendance:mine')),
+        ('Academics', 'My Classes', reverse('staff:my_assignments')),
         ('Notifications', 'Read your school announcements.', reverse('accounts:notifications')),
-    ], 'teacher')
+    ], 'teacher', **attendance)
 
 
 @admin_required
@@ -339,7 +346,6 @@ def mark_read(request, pk):
 
 
 ADMIN_PLACEHOLDERS = {
-    'staff': ('Staff & Attendance', 'Phase 3', 'Staff records and attendance will appear here.'),
     'finance': ('Fees & Finance', 'Phase 4', 'Student fees and finance tools will appear here.'),
     'exams': ('Exams & Documents', 'Phases 5–6', 'Exams and school documents will appear here.'),
 }
@@ -363,11 +369,17 @@ def placeholder(request, key, pages):
 def admin_placeholder(request, key):
     if key == 'students':
         return redirect('students:directory')
+    if key == 'staff':
+        return redirect('staff:directory')
     return placeholder(request, key, ADMIN_PLACEHOLDERS)
 
 
 @teacher_required
 def teacher_placeholder(request, key):
+    if key == 'attendance':
+        return redirect('attendance:mine')
+    if key == 'academics':
+        return redirect('staff:my_assignments')
     return placeholder(request, key, TEACHER_PLACEHOLDERS)
 
 

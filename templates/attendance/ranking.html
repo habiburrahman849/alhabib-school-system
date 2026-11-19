@@ -1,0 +1,19 @@
+{% extends "staff/base.html" %}
+{% block content %}
+<div class="page-heading"><h1>{{ page_title }}</h1><p>{{ month|date:"F Y" }} · {{ working_days }} working days · {{ expected_hours }} expected hours</p></div>
+{% include "school/tabs.html" with items=phase3_tabs label="Staff and attendance" %}
+<div class="panel">
+  <form class="table-tools phase3-filters" method="get">
+    <div><label for="id_month">Month</label><input id="id_month" type="month" name="month" value="{{ month|date:'Y-m' }}" required></div>
+    <button class="button" type="submit">Filter</button>
+  </form>
+  <div class="table-scroll"><table aria-label="Monthly hours ranking">
+    <thead><tr><th scope="col">Rank</th><th scope="col">Staff member</th><th scope="col">Hours worked</th><th scope="col">Present days</th></tr></thead>
+    <tbody>{% for entry in rows %}
+      <tr><td>{{ entry.rank }}</td>
+        <th scope="row"><a class="phase3-record-link" href="{% url 'staff:profile' entry.staff_id %}">{{ entry.staff__full_name }}</a></th>
+        <td>{{ entry.hours }}</td><td>{{ entry.present_days }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="empty-state">No present or late attendance on working days this month.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

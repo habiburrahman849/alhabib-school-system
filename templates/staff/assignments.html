@@ -1,0 +1,29 @@
+{% extends "staff/base.html" %}
+{% block content %}
+<div class="page-heading split"><h1>{{ page_title }}</h1>
+  <a class="button button-primary" href="{% url 'staff:add_assignment' %}">{% include "school/icon.html" with name="plus" %} Add assignment</a>
+</div>
+{% include "school/tabs.html" with items=phase3_tabs label="Staff and attendance" %}
+<div class="panel">
+  <div class="table-scroll"><table aria-label="Teacher assignments">
+    <thead><tr><th scope="col">Teacher</th><th scope="col">Academic year</th><th scope="col">Class / section</th><th scope="col">Subject</th><th scope="col">Actions</th></tr></thead>
+    <tbody>{% for entry in page %}
+      <tr><th scope="row"><a class="phase3-record-link" href="{% url 'staff:profile' entry.staff_id %}">{{ entry.staff.full_name }}</a></th>
+        <td>{{ entry.academic_year.year_name }}</td><td>{{ entry.school_class }} / {{ entry.section.section_name }}</td><td>{{ entry.subject }}</td>
+        <td><a class="button button-small" href="{% url 'staff:edit_assignment' entry.pk %}">Edit</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="5" class="empty-state">No teacher assignments yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</div>
+<section class="phase3-block">
+  <h2>Section head teachers</h2>
+  <div class="panel table-scroll"><table aria-label="Section head teachers">
+    <thead><tr><th scope="col">Class / section</th><th scope="col">Head teacher</th><th scope="col">Actions</th></tr></thead>
+    <tbody>{% for section in sections %}
+      <tr><th scope="row">{{ section.school_class }} / {{ section.section_name }}</th><td>{{ section.head_teacher.full_name|default:"Unassigned" }}</td>
+        <td><a class="button button-small" href="{% url 'staff:section_head' section.pk %}">Set head teacher</a></td></tr>
+    {% empty %}<tr><td colspan="3" class="empty-state">Add sections in Academics to assign a head teacher.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -19,7 +19,7 @@
             <th scope="row">{{ school_class }} / {{ section.section_name|default:"Unassigned" }}</th>
             <td>{{ row.active|default:0 }}</td><td>{{ row.boys|default:0 }}</td><td>{{ row.girls|default:0 }}</td>
             <td>{{ row.left|default:0 }}</td><td>{{ row.migrated|default:0 }}</td><td>{{ row.alumni|default:0 }}</td><td>{{ row.ghost|default:0 }}</td>
-            <td><div class="staff-tags">{% include "students/staff_tags.html" with assignment=staff %}
+            <td><div class="staff-tags">{% include "students/staff_tags.html" with assignment=staff section_head=section.head_teacher %}
               {% if section %}<a class="button button-small" href="{% url 'students:assign_staff' year.pk section.pk %}">Assign staff</a>{% endif %}
             </div></td>
           </tr>

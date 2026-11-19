@@ -1,4 +1,8 @@
 {% extends "school/base.html" %}
+{% load static %}
+{% block page_assets %}
+  {% if dashboard_name == "teacher" %}<link rel="stylesheet" href="{% static 'staff/phase3.css' %}">{% endif %}
+{% endblock %}
 {% block content %}
 <div class="page-heading">
   <h1>{{ page_title }}</h1>
@@ -14,6 +18,11 @@
     <div class="panel stat-card"><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div>
   {% endfor %}
 </section>
+{% if dashboard_name == "teacher" %}
+  {% include "attendance/teacher_clock.html" with return_to="dashboard" %}
+  {% include "attendance/history.html" %}
+  {% include "attendance/teacher_assignments.html" %}
+{% endif %}
 <section class="dashboard-links">
   <h2>Quick access</h2>
   <div class="panel link-list">

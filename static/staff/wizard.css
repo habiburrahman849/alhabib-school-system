@@ -1,0 +1,7 @@
+.staff-wizard-conditional { margin-top: 8px; }
+.wizard-entry .upload-picker:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.wizard-entry [aria-invalid="true"] { border-color: #b91c1c; }
+.staff-print-checklist { width: 100%; }
+@media (max-width: 540px) {
+  .staff-print-letterhead { flex-wrap: wrap; }
+}

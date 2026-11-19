@@ -9,4 +9,6 @@ SYSTEM_DEFAULTS = {
     'PeriodMinutes': ('40', 'Class period length in minutes'),
     'PromotionMinPercentage': ('40', 'Minimum promotion percentage'),
     'RegNoPrefix': ('ALH', 'School reference prefix for admission numbers'),
+    'LateAfterTime': ('09:00', 'Teacher check-in cutoff'),
+    'ExpectedDailyHours': ('6', 'Expected daily staff hours'),
 }

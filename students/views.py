@@ -60,7 +60,7 @@ def match_students(records, value, include_cnic):
 
 
 def enrollment_records():
-    return StudentEnrollment.objects.select_related('academic_year', 'school_class', 'section')
+    return StudentEnrollment.objects.select_related('academic_year', 'school_class', 'section', 'section__head_teacher')
 
 
 @login_required

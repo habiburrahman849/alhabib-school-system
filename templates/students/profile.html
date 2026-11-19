@@ -20,7 +20,7 @@
     <section class="panel record-panel"><h2>Personal &amp; admission details</h2>{% include "students/personal_details.html" %}</section>
     <section class="panel record-panel">
       <h2>Current enrollment</h2>{% include "students/current_placement.html" %}
-      {% if placement %}<div class="staff-tags">{% include "students/staff_tags.html" with assignment=staff_assignment %}</div>{% endif %}
+      {% if placement %}<div class="staff-tags">{% include "students/staff_tags.html" with assignment=staff_assignment section_head=placement.section.head_teacher %}</div>{% endif %}
       {% if is_school_admin and placement %}
         <a class="button button-small record-action" href="{% url 'students:edit_enrollment' placement.pk %}">Edit enrollment</a>
       {% elif is_school_admin %}

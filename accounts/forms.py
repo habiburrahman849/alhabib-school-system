@@ -66,6 +66,11 @@ class SettingForm(forms.Form):
         elif key == 'RegNoPrefix':
             field = forms.RegexField(r'^[A-Za-z][A-Za-z0-9]{0,11}$', max_length=12,
                                      help_text='Use up to 12 letters and digits, starting with a letter.')
+        elif key == 'LateAfterTime':
+            field = forms.RegexField(r'^(?:[01][0-9]|2[0-3]):[0-5][0-9]$', max_length=5,
+                                     help_text='Use 24-hour local time, for example 09:00.')
+        elif key == 'ExpectedDailyHours':
+            field = forms.DecimalField(min_value=0, max_value=24, max_digits=4, decimal_places=2)
         else:
             field = forms.CharField(max_length=500, required=key == 'SchoolName')
         field.label = setting.description if setting and setting.description else description

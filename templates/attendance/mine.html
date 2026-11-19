@@ -1,0 +1,7 @@
+{% extends "staff/base.html" %}
+{% block content %}
+<div class="page-heading"><h1>{{ page_title }}</h1></div>
+{% include "attendance/teacher_clock.html" %}
+{% include "attendance/history.html" with attendance_entries=page %}
+{% include "attendance/teacher_assignments.html" %}
+{% endblock %}

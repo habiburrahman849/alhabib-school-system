@@ -1,0 +1,22 @@
+{% extends "staff/base.html" %}
+{% block content %}
+<div class="page-heading"><h1>{{ page_title }}</h1><p>{{ day|date:"l, d M Y" }} · {% if working_day %}Working day{% else %}School closed{% endif %}</p></div>
+{% include "school/tabs.html" with items=phase3_tabs label="Staff and attendance" %}
+<div class="panel">
+  <form class="table-tools phase3-filters" method="get">
+    {% for field in filters %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button class="button" type="submit">Filter</button>
+  </form>
+  <div class="table-scroll"><table aria-label="Attendance board">
+    <thead><tr><th scope="col">Staff member</th><th scope="col">Status</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col">Hours</th><th scope="col">Source / remarks</th><th scope="col">Actions</th></tr></thead>
+    <tbody>{% for staff, entry in page %}
+      <tr><th scope="row"><a class="phase3-record-link" href="{% url 'staff:profile' staff.pk %}">{{ staff.full_name }}</a></th>
+        <td>{% include "attendance/status.html" %}</td>
+        <td>{{ entry.check_in_time|date:"g:i:s A"|default:"—" }}</td><td>{{ entry.check_out_time|date:"g:i:s A"|default:"—" }}</td>
+        <td>{% if entry %}{{ entry.hours_worked|default_if_none:"—" }}{% else %}—{% endif %}</td><td>{{ entry.source|default:"—" }}{% if entry.remarks %}<small class="subline">{{ entry.remarks }}</small>{% endif %}</td>
+        <td><a class="button button-small" href="{% url 'attendance:correct' staff.pk day|date:'Y-m-d' %}">{% if entry %}Correct{% else %}Record{% endif %}</a></td></tr>
+    {% empty %}<tr><td colspan="7" class="empty-state">No staff records for this date.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</div>
+{% endblock %}

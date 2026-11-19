@@ -1,3 +1,8 @@
 from django.contrib import admin
 
-# Register your models here.
+from staff.admin import ReadOnlyRecord
+
+from .models import Holiday, StaffAttendance
+
+admin.site.register(Holiday, ReadOnlyRecord)
+admin.site.register(StaffAttendance, ReadOnlyRecord)

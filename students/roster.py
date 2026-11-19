@@ -76,7 +76,7 @@ def roster(request):
         visible_sections |= sections
     rows = [
         (item.school_class, item, grouped.get(item.pk, {}), staff.get(item.pk))
-        for item in visible_sections.select_related('school_class')
+        for item in visible_sections.select_related('school_class', 'head_teacher')
         .order_by('school_class__display_order', 'school_class__class_name', 'section_name')
     ]
     missing = records.filter(has_placement=False).order_by().values('admission_class_id').annotate(**counts())

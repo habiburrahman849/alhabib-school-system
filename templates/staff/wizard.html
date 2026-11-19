@@ -1,0 +1,74 @@
+{% extends "staff/wizard_base.html" %}
+{% block content %}
+<div class="page-heading admission-heading">
+  {% include "staff/back_to_staff.html" %}
+  <h1>{{ page_title }}</h1>
+  {% if staff %}<p>{{ staff.staff_code }}</p>{% endif %}
+</div>
+<div class="admission-wizard">
+  <section class="panel wizard-progress" aria-label="Staff wizard progress">
+    <div class="wizard-progress-heading"><strong>Step {{ step }} of 5</strong><span>{{ progress }}% complete</span></div>
+    <progress value="{{ progress }}" max="100" aria-label="Completed steps">{{ progress }}%</progress>
+    <ol>
+      {% for number, title, link in steps %}
+        <li class="{% if number == step %}current-step{% elif link %}completed-step{% endif %}">
+          {% if number == step %}<span aria-current="step"><b>{{ number }}</b> {{ title }}</span>
+          {% elif link %}<a href="{{ link }}"><b>{{ number }}</b> {{ title }}<span class="sr-only"> completed</span></a>
+          {% else %}<span><b>{{ number }}</b> {{ title }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+  <form method="post" enctype="multipart/form-data" class="student-entry wizard-entry" novalidate data-staff-wizard>
+    {% csrf_token %}
+    <input type="hidden" name="step" value="{{ step }}">
+    {% if wizard %}<input type="hidden" name="revision" value="{{ wizard.revision }}">{% endif %}
+    <section class="panel student-form-panel">
+      <h2>{{ step_title }}</h2>
+      {{ form.non_field_errors }}
+      {% if duplicate %}
+        <p class="notice error">
+          {% if duplicate.status == 'Draft' %}<a href="{% url 'staff:edit_draft' duplicate.pk %}">Open existing draft · {{ duplicate.staff_code }}</a>
+          {% else %}<a href="{% url 'staff:profile' duplicate.pk %}">Open {{ duplicate.full_name }} · {{ duplicate.staff_code }}</a>{% endif %}
+        </p>
+      {% endif %}
+      {% if step == 3 %}
+        {% include "students/field.html" with field=form.has_experience %}
+        <div class="form-grid staff-wizard-conditional" data-staff-conditional="has_experience">
+          {% include "students/field.html" with field=form.previous_institution required=True %}
+          {% include "students/field.html" with field=form.experience_years required=True %}
+          {% include "students/field.html" with field=form.previous_designation %}
+          {% include "students/field.html" with field=form.experience_remarks %}
+        </div>
+      {% elif step == 4 %}
+        <div class="form-grid">
+          {% for field in form.visible_fields %}
+            {% if field.name != 'username' %}{% include "students/field.html" %}{% endif %}
+          {% endfor %}
+          {% if form.username %}
+            <div data-staff-conditional="create_login">{% include "students/field.html" with field=form.username required=True %}</div>
+          {% endif %}
+        </div>
+        {% if staff.user_profile %}<p class="help-text">Linked account · {{ staff.user_profile.user.username }}</p>{% endif %}
+        <div class="panel wizard-fee-total"><strong>Total Monthly Salary</strong>
+          <output data-salary-total aria-live="polite">Calculated when you continue</output>
+        </div>
+      {% elif step == 5 %}
+        {% include "staff/document_table.html" %}
+        <div class="staff-wizard-conditional">{% include "students/field.html" with field=form.remarks %}</div>
+      {% else %}
+        <div class="form-grid">
+          {% for field in form.visible_fields %}{% include "students/field.html" %}{% endfor %}
+        </div>
+      {% endif %}
+    </section>
+    <div class="form-actions wizard-actions">
+      {% if step == 5 %}<button class="button wizard-green" name="action" value="finalize" type="submit">{% if existing_staff %}Save Staff Changes{% else %}Add Staff / Teacher{% endif %}</button>
+      {% else %}<button class="button wizard-green" name="action" value="next" type="submit">Next Step</button>{% endif %}
+      <button class="button wizard-secondary" name="action" value="save" type="submit">Save as Draft</button>
+      {% if back %}<a class="button wizard-secondary" href="{{ back }}">Back</a>{% endif %}
+      <a class="button wizard-red" href="{% url 'staff:directory' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

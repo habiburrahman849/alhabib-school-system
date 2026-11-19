@@ -1,0 +1,25 @@
+<section class="panel phase3-card phase3-block" aria-label="Today's attendance">
+  <div class="phase3-clock-header">
+    <div><h2>Check In / Check Out</h2><p class="muted">{{ attendance_today|date:"l, d M Y" }} · Asia/Karachi</p></div>
+    {% include "attendance/status.html" with entry=today_attendance %}
+  </div>
+  {% if teacher_record %}
+    <dl class="phase3-details">
+      <div><dt>Check-in</dt><dd>{{ today_attendance.check_in_time|date:"g:i:s A"|default:"—" }}</dd></div>
+      <div><dt>Check-out</dt><dd>{{ today_attendance.check_out_time|date:"g:i:s A"|default:"—" }}</dd></div>
+      <div><dt>Hours worked</dt><dd>{% if today_attendance %}{{ today_attendance.hours_worked|default_if_none:"—" }}{% else %}—{% endif %}</dd></div>
+    </dl>
+    {% if can_use_clock %}
+      <div class="phase3-actions phase3-clock-actions">
+        <form action="{% url 'attendance:check_in' %}" method="post">{% csrf_token %}
+          {% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
+          <button class="button clock-button" {% if today_attendance.check_in_time %}disabled{% endif %}>Check In</button>
+        </form>
+        <form action="{% url 'attendance:check_out' %}" method="post">{% csrf_token %}
+          {% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
+          <button class="button clock-button" {% if not today_attendance.check_in_time or today_attendance.check_out_time %}disabled{% endif %}>Check Out</button>
+        </form>
+      </div>
+    {% else %}<p class="phase3-note muted">The attendance clock is unavailable while your staff record is outside its active dates.</p>{% endif %}
+  {% else %}<p class="phase3-note muted">Ask an administrator to link your teacher account to your staff record.</p>{% endif %}
+</section>

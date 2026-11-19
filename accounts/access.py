@@ -36,6 +36,7 @@ def role_required(role):
 
 admin_required = role_required('Admin')
 teacher_required = role_required('Teacher')
+staff_required = role_required('Staff')
 
 
 class PasswordChangeRequiredMiddleware:
@@ -53,4 +54,9 @@ class PasswordChangeRequiredMiddleware:
             reverse('accounts:password_change'), reverse('logout'),
         }:
             return redirect('accounts:password_change')
+        if profile and profile.role == 'Staff' and request.resolver_match.view_name not in {
+            'school_login', 'logout', 'accounts:dashboard', 'accounts:password_change', 'staff:portal',
+            'accounts:notifications', 'accounts:mark_read',
+        }:
+            raise PermissionDenied
         return None

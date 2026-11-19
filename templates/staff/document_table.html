@@ -1,0 +1,25 @@
+<div class="table-scroll">
+  <table class="document-table" aria-label="Staff attachments">
+    <thead><tr><th scope="col">#</th><th scope="col">Document</th><th scope="col">Upload from Computer</th><th scope="col">File Name / Status</th></tr></thead>
+    <tbody>
+    {% for field, filename, status in document_rows %}
+      <tr class="field" data-upload>
+        <td>{{ forloop.counter }}</td>
+        <th scope="row">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if status == 'Mandatory' %} <span class="required-marker" aria-hidden="true">*</span>{% endif %}</label>
+          <span class="badge{% if status == 'Mandatory' %} badge-danger{% endif %}">{{ status }}</span>
+        </th>
+        <td><span class="upload-picker"><span class="button button-small" aria-hidden="true">Upload from Computer</span>{{ field }}</span></td>
+        <td>
+          <span class="badge document-filename" data-upload-name data-original="{{ filename|default:'No file chosen' }}" aria-live="polite">{{ filename|default:'No file chosen' }}</span>
+          {% if filename %}<a class="back-link" href="{% url 'staff:document' staff.pk field.name %}?preview=1{% if wizard %}&amp;draft=1{% endif %}" target="_blank" rel="noopener">View saved file<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+          <img class="upload-preview{% if field.name == 'photo' %} passport-preview{% endif %}" data-upload-preview alt="Staff photo preview"
+            {% if field.name == 'photo' and filename %}src="{% url 'staff:document' staff.pk field.name %}{% if wizard %}?draft=1{% endif %}"{% else %}hidden{% endif %}>
+          <div class="help-text">{% if field.name == 'photo' %}35mm × 45mm · JPG or PNG{% else %}JPG, PNG, or PDF{% endif %} up to 5 MB</div>
+          {% if field.errors %}<div data-field-error role="alert">{{ field.errors }}</div>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>

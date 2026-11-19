@@ -103,7 +103,7 @@ class AcademicSetupTests(TestCase):
         output = StringIO()
         call_command('seed_phase1', stdout=output)
         call_command('seed_phase1', stdout=output)
-        self.assertEqual(SystemSettings.objects.count(), 11)
+        self.assertEqual(SystemSettings.objects.count(), 13)
         self.assertEqual(SchoolClass.objects.count(), 13)
         self.assertEqual(SchoolClass.objects.get(class_name='PG').display_order, 99)
         self.assertEqual(SystemSettings.objects.get(pk='PeriodMinutes').setting_value, '55')

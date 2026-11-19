@@ -1,0 +1,15 @@
+<section class="phase3-block">
+  <h2>Attendance history</h2>
+  <div class="panel">
+    <div class="table-scroll"><table aria-label="Teacher attendance history">
+      <thead><tr><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col">Hours</th><th scope="col">Remarks</th></tr></thead>
+      <tbody>{% for entry in attendance_entries %}
+        <tr><th scope="row">{{ entry.attendance_date|date:"d M Y" }}</th><td>{% include "attendance/status.html" %}</td>
+          <td>{{ entry.check_in_time|date:"g:i:s A"|default:"—" }}</td><td>{{ entry.check_out_time|date:"g:i:s A"|default:"—" }}</td>
+          <td>{{ entry.hours_worked|default_if_none:"—" }}</td><td>{{ entry.remarks|default:"—" }}</td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="empty-state">No attendance entries yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% include "school/pagination.html" %}
+  </div>
+</section>
