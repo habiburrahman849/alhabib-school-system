@@ -1,0 +1,26 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading">
+  <h1>{{ page_title }}</h1>
+  {% if dashboard_name == "principal" %}<p>Review the academic setup and manage school operations.</p>{% endif %}
+  {% if dashboard_name == "accountant" %}<p>Review the fees configured for your school.</p>{% endif %}
+  {% if dashboard_name == "teacher" %}<p>Welcome, {{ request.user.first_name|default:request.user.username }}.</p>{% endif %}
+</div>
+{% if dashboard_name != "teacher" %}
+  {% include "school/tabs.html" with items=dashboard_tabs label="Dashboards" %}
+{% endif %}
+<section class="stat-grid" aria-label="School overview">
+  {% for label, value in stats %}
+    <div class="panel stat-card"><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div>
+  {% endfor %}
+</section>
+<section class="dashboard-links">
+  <h2>Quick access</h2>
+  <div class="panel link-list">
+    {% for label, description, url in next_steps %}
+      <a href="{{ url }}"><span><strong>{{ label }}</strong><span>{{ description }}</span></span>
+        {% include "school/icon.html" with name="arrow-right" %}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

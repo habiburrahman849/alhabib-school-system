@@ -1,0 +1,11 @@
+SYSTEM_DEFAULTS = {
+    'SchoolName': ('Al-Habib School', 'School name'),
+    'Address': ('', 'School address'),
+    'Phone': ('', 'School phone number'),
+    'CardFee': ('0', 'Card fee in PKR'),
+    'CertificateFee': ('0', 'Certificate fee in PKR'),
+    'BlockDocumentsIfDues': ('true', 'Block documents when fees are due'),
+    'LateFinePerDay': ('0', 'Daily late fine in PKR'),
+    'PeriodMinutes': ('40', 'Class period length in minutes'),
+    'PromotionMinPercentage': ('40', 'Minimum promotion percentage'),
+}

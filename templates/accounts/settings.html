@@ -1,0 +1,20 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading"><h1>{{ page_title }}</h1><p>Manage school details, fees, and academic policies.</p></div>
+{% include "school/tabs.html" with items=system_tabs label="System and security" %}
+<div class="panel table-scroll">
+  <table aria-label="System settings">
+    <thead><tr><th scope="col">Setting</th><th scope="col">Description</th><th scope="col">Value</th><th scope="col" class="actions-column">Actions</th></tr></thead>
+    <tbody>
+      {% for key, description, setting in rows %}
+        <tr>
+          <th scope="row">{{ key }}</th>
+          <td>{{ setting.description|default:description }}</td>
+          <td class="wrap-cell">{{ setting.setting_value|default:"—" }}</td>
+          <td><div class="row-actions"><a class="button button-small" href="{% url 'accounts:edit_setting' key %}" aria-label="Edit {{ key }}">Edit</a></div></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

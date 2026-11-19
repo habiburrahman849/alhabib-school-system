@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Academics setup">
+  {% for slug, title in tabs %}
+    <a href="{% url 'academics:list' slug %}" {% if key == slug %}aria-current="page"{% endif %}>{{ title }}</a>
+  {% endfor %}
+</nav>

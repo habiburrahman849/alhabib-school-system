@@ -1,0 +1,17 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading">
+  <a class="back-link" href="{{ back_url }}">{% include "school/icon.html" with name="arrow-left" %} Back</a>
+  <h1>{{ page_title }}</h1>
+  {% if description %}<p>{{ description }}</p>{% endif %}
+</div>
+{% if section == "System & Security" %}{% include "school/tabs.html" with items=system_tabs label="System and security" %}{% endif %}
+<form class="panel form-panel" method="post">
+  {% csrf_token %}
+  {% include "school/fields.html" %}
+  <div class="form-actions">
+    <button type="submit" class="button button-primary">Save changes</button>
+    <a class="button" href="{{ back_url }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading split">
+  <div>
+    <h1>{{ page_title }}</h1>
+    {% if current_year %}<p>Academic year {{ current_year.year_name }}</p>{% endif %}
+  </div>
+  {% if not form %}
+    {% if key != "class-subjects" or current_year %}
+      <a class="button button-primary" href="{% url 'academics:create' key %}">{% include "school/icon.html" with name="plus" %} Add {{ item }}</a>
+    {% endif %}
+  {% endif %}
+</div>
+{% include "academics/tabs.html" %}
+{% if form %}
+  <form class="panel form-panel inline-form" method="post">
+    {% csrf_token %}
+    {% if current_year %}<input type="hidden" name="academic_year" value="{{ current_year.pk }}">{% endif %}
+    {% include "school/fields.html" %}
+    <div class="form-actions">
+      <button type="submit" class="button button-primary">Save changes</button>
+      <a class="button" href="{{ back_url }}">Cancel</a>
+    </div>
+  </form>
+  <h2 class="inline-list-heading">{{ list_title }}</h2>
+{% endif %}
+{% if key == "class-subjects" and not current_year %}
+  <div class="panel empty-state standalone">
+    <h2>No current academic year</h2>
+    <p>Set a current academic year to start assigning subjects to classes.</p>
+    <a class="button" href="{% url 'academics:list' 'years' %}">Go to Academic Years</a>
+  </div>
+{% else %}
+  <div class="panel">
+    <div class="table-scroll">
+      <table aria-label="{{ list_title }}">
+        <thead><tr>
+          {% for heading in headings %}<th scope="col">{{ heading }}</th>{% endfor %}
+          <th scope="col">Status</th><th scope="col" class="actions-column">Actions</th>
+        </tr></thead>
+        <tbody>
+          {% for record, values, active in rows %}
+            <tr>
+              {% for value in values %}
+                {% if forloop.first %}<th scope="row">{{ value }}</th>{% else %}<td>{{ value }}</td>{% endif %}
+              {% endfor %}
+              <td>
+                {% if is_year_list %}
+                  {% if active %}<span class="badge badge-success">Current</span>{% else %}<span class="badge">Not current</span>{% endif %}
+                {% else %}
+                  {% if active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}
+                {% endif %}
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a class="button button-small" href="{% url 'academics:edit' key record.pk %}" aria-label="Edit {{ record }}">Edit</a>
+                  <form method="post" action="{% url 'academics:status' key record.pk %}">
+                    {% csrf_token %}<input type="hidden" name="active" value="{{ active|yesno:'false,true' }}">
+                    <button class="button button-small" type="submit">
+                      {% if is_year_list %}{% if active %}Clear current{% else %}Set current{% endif %}
+                      {% else %}{{ active|yesno:"Deactivate,Activate" }}{% endif %}
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-state" colspan="{{ headings|length|add:2 }}">No {{ list_title|lower }} yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "school/pagination.html" %}
+  </div>
+{% endif %}
+{% endblock %}

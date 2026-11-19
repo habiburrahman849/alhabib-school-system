@@ -1,0 +1,53 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading split">
+  <div><h1>{{ page_title }}</h1><p>Manage school accounts and access.</p></div>
+  <a class="button button-primary" href="{% url 'accounts:create_user' %}">{% include "school/icon.html" with name="plus" %} Create user</a>
+</div>
+{% include "school/tabs.html" with items=system_tabs label="System and security" %}
+<div class="panel">
+  <form class="table-tools" method="get">
+    <label class="search-field">
+      <span class="sr-only">Search users</span>{% include "school/icon.html" with name="search" %}
+      <input type="search" name="q" placeholder="Search users" value="{{ query }}">
+    </label>
+    <button class="button" type="submit">Search</button>
+    {% if query %}<a class="back-link" href="{% url 'accounts:users' %}">Clear</a>{% endif %}
+  </form>
+  <div class="table-scroll">
+    <table aria-label="School users">
+      <thead><tr><th scope="col">Username</th><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col" class="actions-column">Actions</th></tr></thead>
+      <tbody>
+        {% for user, role in user_rows %}
+          <tr>
+            <th scope="row">{{ user.username }}{% if user == request.user %} <span class="muted">(you)</span>{% endif %}</th>
+            <td>{{ user.get_full_name|default:"—" }}</td>
+            <td><span class="badge">{{ role }}</span></td>
+            <td>
+              {% if user.is_active %}
+                <span class="badge badge-success">Active</span>
+                {% if user.profile.must_change_password %}<span class="badge badge-warning">Password change required</span>{% endif %}
+              {% elif user.profile.failed_login_count >= 5 %}<span class="badge badge-danger">Locked</span>
+              {% else %}<span class="badge">Inactive</span>{% endif %}
+            </td>
+            <td>
+              <div class="row-actions">
+                <a class="button button-small" href="{% url 'accounts:reset_password' user.pk %}" aria-label="Reset password for {{ user.username }}">Reset password</a>
+                {% if user != request.user %}
+                  <form method="post" action="{% url 'accounts:set_user_active' user.pk %}">
+                    {% csrf_token %}<input type="hidden" name="active" value="{{ user.is_active|yesno:'false,true' }}">
+                    <button class="button button-small" type="submit">{{ user.is_active|yesno:"Deactivate,Activate" }}</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td class="empty-state" colspan="5">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "school/pagination.html" %}
+</div>
+{% endblock %}

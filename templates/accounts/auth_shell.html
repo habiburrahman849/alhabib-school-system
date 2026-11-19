@@ -1,0 +1,15 @@
+{% extends "school/base.html" %}
+{% block body %}
+<main class="auth-screen">
+  <div class="auth-wrap">
+    <div class="brand auth-brand">
+      <span class="brand-icon">{% include "school/icon.html" with name="school" %}</span>
+      <span>Al-Habib School</span>
+    </div>
+    <div class="panel auth-card">
+      {% include "school/messages.html" %}
+      {% block auth_content %}{% endblock %}
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading">
+  <h1>{{ page_title }}</h1>
+  <p>{{ unread_count }} unread notification{{ unread_count|pluralize }}</p>
+</div>
+{% if page.object_list %}
+  <div class="panel notification-list">
+    {% for notification in page %}
+      <article class="notification">
+        <span class="feature-icon">{% include "school/icon.html" with name="bell" %}</span>
+        <div class="notification-copy">
+          <div class="notification-title"><h2>{{ notification.title }}</h2>{% if not notification.is_read %}<span class="badge badge-warning">Unread</span>{% endif %}</div>
+          <p>{{ notification.message|linebreaksbr }}</p>
+          <time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"d M Y, g:i a" }}</time>
+        </div>
+        {% if not notification.is_read %}
+          <form method="post" action="{% url 'accounts:mark_read' notification.pk %}">
+            {% csrf_token %}<button type="submit" class="button button-small">Mark as read</button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+    {% include "school/pagination.html" %}
+  </div>
+{% else %}
+  <div class="panel empty-state standalone">
+    <span class="feature-icon">{% include "school/icon.html" with name="bell" %}</span>
+    <h2>No notifications yet</h2>
+    <p>School announcements will appear here.</p>
+  </div>
+{% endif %}
+{% endblock %}
