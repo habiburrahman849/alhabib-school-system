@@ -1,0 +1,17 @@
+{% extends "students/base.html" %}
+{% block content %}
+<div class="page-heading">
+  <a class="back-link" href="{{ back_url }}">{% include "school/icon.html" with name="arrow-left" %} Back</a>
+  <h1>{{ page_title }}</h1>{% if description %}<p>{{ description }}</p>{% endif %}
+</div>
+{% include "school/tabs.html" with items=module_tabs label="Students" %}
+<form class="panel student-form-panel single-student-form" method="post" {% if upload %}enctype="multipart/form-data"{% endif %}
+      {% if placement_form %}data-placement data-roll-url="{% url 'students:suggested_roll' %}" data-enrollment="{{ form.instance.pk|default:'' }}"{% endif %}>
+  {% csrf_token %}
+  {% if guardian_search %}{% include "students/guardian_search.html" %}{% endif %}
+  {% if pick %}<div class="form-lead">{% include "students/fields.html" with form=pick %}</div>{% endif %}
+  <div class="{% if upload or placement_form %}form-grid{% endif %}">{% include "students/fields.html" %}</div>
+  {% if placement_form %}<p class="help-text" data-roll-summary aria-live="polite"></p>{% endif %}
+  <div class="form-actions"><button class="button button-primary" type="submit">Save changes</button><a class="button" href="{{ back_url }}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,5 @@
+<ul class="linked-students">
+  {% for linked in students %}
+    <li><a class="record-link" href="{% url 'students:profile' linked.pk %}">{{ linked.full_name }}</a><small class="subline">{{ linked.registration_no }}</small></li>
+  {% empty %}<li class="muted">{{ empty_message }}</li>{% endfor %}
+</ul>

@@ -1,0 +1,26 @@
+<div class="table-scroll">
+  <table class="document-table">
+    <thead><tr><th scope="col">#</th><th scope="col">Document</th><th scope="col">Upload</th><th scope="col">File Name / Status</th></tr></thead>
+    <tbody>
+    {% for field, filename, status in document_rows %}
+      <tr class="field" data-upload{% if status == 'Mandatory' %} data-required{% endif %}{% if filename %} data-saved-file{% endif %}>
+        <td>{{ forloop.counter }}</td>
+        <th scope="row"><label for="{{ field.id_for_label }}">{{ field.label }}{% if status == 'Mandatory' %} <span class="required-marker" aria-hidden="true">*</span>{% endif %}</label>
+          <span class="badge{% if status == 'Mandatory' %} badge-danger{% endif %}">{{ status }}</span>
+        </th>
+        <td><span class="upload-picker"><span class="button button-small" aria-hidden="true">Upload from Computer</span>{{ field }}</span></td>
+        <td>
+          <span class="badge document-filename" data-upload-name data-original="{{ filename|default:'No file chosen' }}" aria-live="polite">{{ filename|default:'No file chosen' }}</span>
+          {% if filename %}<a class="back-link" href="{% url 'students:admission_document' draft.student_id field.name %}">Open saved file</a>{% endif %}
+          <img class="upload-preview{% if field.name == 'photo' %} passport-preview{% endif %}" data-upload-preview
+               {% if field.name == 'photo' and filename %}src="{% url 'students:admission_document' draft.student_id field.name %}"{% else %}hidden{% endif %}
+               alt="Student photo preview">
+          <div class="help-text" id="{{ field.auto_id }}_helptext">{% if field.name == 'photo' %}{{ field.help_text }} · JPG, PNG up to 5 MB{% else %}JPG, PNG, PDF up to 5 MB{% endif %}</div>
+          {% if field.errors %}<div data-field-error role="alert">{{ field.errors }}</div>{% endif %}
+          <div data-error-slot></div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>

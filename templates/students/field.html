@@ -1,0 +1,23 @@
+<div class="field"{% if field.field.required or required or field.name in required_fields %} data-required{% endif %}{% if field.name in uploads %} data-saved-file{% endif %}>
+  <label{% if field.id_for_label %} for="{{ field.id_for_label }}"{% endif %}>{{ field.label }}{% if field.field.required or required or field.name in required_fields %} <span class="required-marker" aria-hidden="true">*</span><span class="sr-only"> required</span>{% endif %}</label>
+  {% if field.field.widget.input_type == 'file' %}
+    <div class="upload-control" data-upload>
+      <span class="upload-picker"><span class="button button-small" aria-hidden="true">Upload from Computer</span>{{ field }}</span>
+      <span class="upload-filename" data-upload-name aria-live="polite">No new file selected</span>
+      <img class="upload-preview{% if field.name == 'photo' %} passport-preview{% endif %}" data-upload-preview alt="Selected file preview" hidden>
+    </div>
+    {% if student %}
+      {% if field.name == 'photo' and student.photo %}
+        <div class="existing-upload">{% include "students/photo.html" %}<span>Current photo</span></div>
+      {% elif field.name == 'character_certificate_file' and student.character_certificate_file %}
+        <a class="back-link existing-upload" href="{% url 'students:certificate' student.pk %}">Download current certificate</a>
+      {% elif field.name == 'form_b_file' and student.form_b_file %}
+        <a class="back-link existing-upload" href="{% url 'students:admission_document' student.pk 'form_b_file' %}">Download current Form B</a>
+      {% elif field.name == 'school_leaving_certificate_file' and student.school_leaving_certificate_file %}
+        <a class="back-link existing-upload" href="{% url 'students:admission_document' student.pk 'school_leaving_certificate_file' %}">Download current School Leaving Certificate</a>
+      {% endif %}
+    {% endif %}
+  {% else %}{{ field }}{% endif %}
+  {% if field.errors %}<div data-field-error role="alert">{{ field.errors }}</div>{% endif %}
+  {% if field.help_text %}<div class="help-text" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+</div>

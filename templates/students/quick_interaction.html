@@ -1,0 +1,11 @@
+<details class="quick-interaction">
+  <summary class="button button-small">{% include "school/icon.html" with name="plus" %} Log visit or complaint</summary>
+  <form method="post" action="{% url 'students:add_interaction' guardian.pk %}" class="form-grid">
+    {% csrf_token %}
+    {% if student %}<input type="hidden" name="source_student" value="{{ student.pk }}">{% endif %}
+    {% for field in quick_form.visible_fields %}
+      {% if not student or field.name != 'student' %}{% include "students/field.html" %}{% endif %}
+    {% endfor %}
+    <div><button class="button button-primary" type="submit">Save interaction</button></div>
+  </form>
+</details>

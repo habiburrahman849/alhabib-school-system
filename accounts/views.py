@@ -339,7 +339,6 @@ def mark_read(request, pk):
 
 
 ADMIN_PLACEHOLDERS = {
-    'students': ('Students', 'Phase 2', 'Student records and admissions will appear here.'),
     'staff': ('Staff & Attendance', 'Phase 3', 'Staff records and attendance will appear here.'),
     'finance': ('Fees & Finance', 'Phase 4', 'Student fees and finance tools will appear here.'),
     'exams': ('Exams & Documents', 'Phases 5–6', 'Exams and school documents will appear here.'),
@@ -362,6 +361,8 @@ def placeholder(request, key, pages):
 
 @admin_required
 def admin_placeholder(request, key):
+    if key == 'students':
+        return redirect('students:directory')
     return placeholder(request, key, ADMIN_PLACEHOLDERS)
 
 

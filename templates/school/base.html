@@ -7,6 +7,7 @@
   <title>{% block title %}{{ page_title|default:"School portal" }}{% endblock %} · Al-Habib School</title>
   <link rel="stylesheet" href="{% static 'school/school.css' %}">
   <script src="{% static 'school/school.js' %}" defer></script>
+  {% block page_assets %}{% endblock %}
 </head>
 <body>
 {% include "school/icons.html" %}

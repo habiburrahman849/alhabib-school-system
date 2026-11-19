@@ -1,0 +1,111 @@
+{% extends "students/base.html" %}
+{% block content %}
+<a class="back-link profile-back" href="{% url 'students:directory' %}">{% include "school/icon.html" with name="arrow-left" %} Admissions &amp; Directory</a>
+<div class="page-heading split">
+  <div class="student-title">
+    {% include "students/photo.html" with size="profile-photo" %}
+    <div><h1>{{ student.full_name }}</h1><p>{{ student.registration_no }}{% if placement %} · Roll {{ placement.roll_no }}{% endif %}{% if student.gr_no %} · GR no. {{ student.gr_no }}{% endif %} {% include "students/status.html" %}</p></div>
+  </div>
+  <div class="profile-actions">
+    <a class="button" href="{% url 'students:print_profile' student.pk %}?print=1">{% include "school/icon.html" with name="file" %} Print / Save PDF</a>
+    {% if is_school_admin %}<a class="button" href="{% url 'students:admission_print' student.pk %}?print=1">Print Admission Form</a>{% endif %}
+    <a class="button" href="{% url 'students:word_profile' student.pk %}">Export to Word (.docx)</a>
+    {% if is_school_admin %}<a class="button button-primary" href="{% url 'students:edit_student' student.pk %}">Edit student</a>{% endif %}
+  </div>
+</div>
+{% include "school/tabs.html" with items=module_tabs label="Students" %}
+<div class="profile-tabs">{% include "school/tabs.html" with items=profile_tabs label="Student profile" %}</div>
+{% if tab == 'overview' %}
+  <div class="student-record-grid">
+    <section class="panel record-panel"><h2>Personal &amp; admission details</h2>{% include "students/personal_details.html" %}</section>
+    <section class="panel record-panel">
+      <h2>Current enrollment</h2>{% include "students/current_placement.html" %}
+      {% if placement %}<div class="staff-tags">{% include "students/staff_tags.html" with assignment=staff_assignment %}</div>{% endif %}
+      {% if is_school_admin and placement %}
+        <a class="button button-small record-action" href="{% url 'students:edit_enrollment' placement.pk %}">Edit enrollment</a>
+      {% elif is_school_admin %}
+        <a class="button button-small record-action" href="{% url 'students:add_enrollment' %}?student={{ student.pk }}">Add enrollment</a>
+      {% endif %}
+    </section>
+  </div>
+  <div class="student-record-grid profile-card-row">
+    <section class="panel record-panel">
+      <h2>Progress, Rank &amp; Promotion</h2>
+      <dl class="record-details">
+        <div><dt>Class rank</dt><dd>Awaiting exam results</dd></div>
+        <div><dt>Exam marks summary</dt><dd>No marks recorded</dd></div>
+        <div><dt>Promotion status</dt><dd>{{ placement.get_result_display|default:"No current enrollment" }}</dd></div>
+      </dl>
+    </section>
+    <section class="panel record-panel"><h2>Guardian</h2>{% include "students/guardian_details.html" with guardian=student.guardian show_name=True %}</section>
+  </div>
+  <div class="student-record-grid profile-card-row">
+    <section class="panel record-panel"><h2>Siblings</h2>
+      <h3>Same guardian</h3>{% include "students/linked_students.html" with students=automatic_siblings empty_message="No other students share this guardian." %}
+      <h3>Linked siblings and cousins</h3>{% include "students/linked_students.html" with students=manual_siblings empty_message="No manual links yet." %}
+    </section>
+    <section class="panel record-panel"><h2>Exit history</h2>
+      {% for exit in exits %}
+        <div class="exit-entry"><strong>{{ exit.get_exit_type_display }}</strong> · {{ exit.exit_date|date:"d M Y" }}
+          {% if is_school_admin %}
+            <p>{{ exit.reason|linebreaksbr }}</p>{% if exit.new_school %}<p>New school · {{ exit.new_school }}</p>{% endif %}
+          {% endif %}
+        </div>
+      {% empty %}<p class="muted">No exits recorded.</p>{% endfor %}
+      {% if is_school_admin %}<a class="button button-small record-action" href="{% url 'students:record_exit' student.pk %}">Record exit</a>{% endif %}
+    </section>
+  </div>
+  {% if is_school_admin %}{% include "students/profile_interactions.html" %}{% endif %}
+  {% if is_school_admin %}
+  {% if student.remarks or student.parent_cnic_file %}
+    <section class="panel record-panel profile-card-row">
+      {% if student.remarks and is_school_admin %}<h2>Admission remarks</h2><p>{{ student.remarks|linebreaksbr }}</p>{% endif %}
+      {% if is_school_admin and student.parent_cnic_file %}
+        <h3>Admission documents</h3>
+        <ul class="admission-uploads">
+          <li><a class="record-link" href="{% url 'students:admission_document' student.pk 'parent_cnic_file' %}">Parent / guardian CNIC scan</a></li>
+          {% if student.form_b_file %}<li><a class="record-link" href="{% url 'students:admission_document' student.pk 'form_b_file' %}">Form B scan</a></li>{% endif %}
+          {% if student.school_leaving_certificate_file %}<li><a class="record-link" href="{% url 'students:admission_document' student.pk 'school_leaving_certificate_file' %}">School Leaving Certificate</a></li>{% endif %}
+          {% if student.domicile_file %}<li><a class="record-link" href="{% url 'students:admission_document' student.pk 'domicile_file' %}">Domicile scan</a></li>{% endif %}
+          {% if student.other_document_file %}<li><a class="record-link" href="{% url 'students:admission_document' student.pk 'other_document_file' %}">Other document</a></li>{% endif %}
+        </ul>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% endif %}
+{% elif tab == 'history' %}
+  {% if is_school_admin %}<div class="profile-sub-actions"><a class="button" href="{% url 'students:add_enrollment' %}?student={{ student.pk }}">{% include "school/icon.html" with name="plus" %} Add enrollment</a></div>{% endif %}
+  <div class="panel table-scroll">
+    <table aria-label="Enrollment history">
+      <thead><tr><th scope="col">Academic year</th><th scope="col">Class / section</th><th scope="col">Roll no.</th><th scope="col">Result</th>{% if is_school_admin %}<th scope="col" class="actions-column">Actions</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for placement in history %}
+          <tr><th scope="row">{{ placement.academic_year.year_name }}</th><td>{{ placement.school_class }} / {{ placement.section.section_name }}</td><td>{{ placement.roll_no }}</td><td><span class="badge">{{ placement.get_result_display }}</span></td>
+            {% if is_school_admin %}<td><div class="row-actions"><a class="button button-small" href="{% url 'students:edit_enrollment' placement.pk %}">Edit</a></div></td>{% endif %}</tr>
+        {% empty %}<tr><td class="empty-state" colspan="{% if is_school_admin %}5{% else %}4{% endif %}">No enrollments recorded.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% elif tab == 'siblings' %}
+  <div class="student-record-grid">
+    <section class="panel record-panel"><h2>Same guardian</h2>{% include "students/linked_students.html" with students=automatic_siblings empty_message="No other students share this guardian." %}</section>
+    <section class="panel record-panel"><h2>Step-siblings &amp; cousins</h2>{% include "students/linked_students.html" with students=manual_siblings empty_message="No manual links yet." %}
+      {% if is_school_admin %}
+        <form class="sibling-form" method="post" action="{% url 'students:add_sibling' student.pk %}">
+          {% csrf_token %}{% include "students/fields.html" with form=sibling_form %}
+          <button class="button button-small" type="submit">Add step-sibling / cousin</button>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+{% else %}
+  <section class="panel record-panel">
+    <h2>{{ student.guardian.full_name }}</h2>
+    {% include "students/guardian_details.html" with guardian=student.guardian %}
+    {% if is_school_admin %}<a class="button button-small record-action" href="{% url 'students:guardian_profile' student.guardian_id %}">Open guardian record</a>{% endif %}
+  </section>
+  {% if is_school_admin %}
+    {% include "students/profile_interactions.html" %}
+  {% endif %}
+{% endif %}
+{% endblock %}

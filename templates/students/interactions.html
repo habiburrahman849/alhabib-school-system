@@ -1,0 +1,27 @@
+<div class="panel">
+  <div class="table-scroll">
+    <table aria-label="Guardian interactions">
+      <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Student</th><th scope="col">Details</th><th scope="col">Recorded by</th><th scope="col">Status</th>{% if manage_interactions %}<th scope="col" class="actions-column">Actions</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for entry in interactions %}
+          <tr>
+            <th scope="row">{{ entry.interaction_date|date:"d M Y" }}</th><td>{{ entry.get_interaction_type_display }}</td>
+            <td>{% if entry.student %}<a class="record-link" href="{% url 'students:profile' entry.student_id %}">{{ entry.student.full_name }}</a>{% else %}—{% endif %}</td>
+            <td class="interaction-details">{{ entry.details|linebreaksbr }}</td><td>{{ entry.recorded_by.username|default:"—" }}</td>
+            <td><span class="badge {% if entry.status == 'Open' %}badge-warning{% else %}badge-success{% endif %}">{{ entry.get_status_display }}</span></td>
+            {% if manage_interactions %}
+              <td><div class="row-actions">
+                <a class="button button-small" href="{% url 'students:edit_interaction' entry.guardian_id entry.pk %}">Edit</a>
+                <form method="post" action="{% url 'students:interaction_status' entry.guardian_id entry.pk %}">{% csrf_token %}
+                  <input type="hidden" name="status" value="{% if entry.status == 'Open' %}Resolved{% else %}Open{% endif %}">
+                  <button class="button button-small" type="submit">{% if entry.status == 'Open' %}Resolve{% else %}Reopen{% endif %}</button>
+                </form>
+              </div></td>
+            {% endif %}
+          </tr>
+        {% empty %}<tr><td colspan="{% if manage_interactions %}7{% else %}6{% endif %}" class="empty-state">No interactions recorded.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if manage_interactions %}{% include "school/pagination.html" %}{% endif %}
+</div>

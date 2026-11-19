@@ -1,0 +1,7 @@
+<h2 class="student-section-heading">Guardian visits &amp; complaints</h2>
+<div class="panel record-panel quick-panel">
+  <p class="muted">{{ open_interactions }} open interaction{{ open_interactions|pluralize }}</p>
+  {% include "students/quick_interaction.html" with guardian=student.guardian %}
+</div>
+{% include "students/interactions.html" %}
+{% if tab == 'overview' and interactions %}<a class="back-link record-action" href="{% url 'students:profile_tab' student.pk 'guardian' %}">See all guardian interactions</a>{% endif %}

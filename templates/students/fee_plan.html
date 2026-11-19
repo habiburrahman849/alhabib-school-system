@@ -1,0 +1,10 @@
+{% load l10n %}
+<dl class="record-details">
+  <div><dt>Admission fee</dt><dd>{{ fee_plan.admission_fee|unlocalize }}</dd></div>
+  <div><dt>Tuition fee</dt><dd>{{ fee_plan.tuition_fee|unlocalize }}</dd></div>
+  <div><dt>Card fee</dt><dd>{{ fee_plan.card_fee|unlocalize }}</dd></div>
+  <div><dt>Exam fee</dt><dd>{{ fee_plan.exam_fee|unlocalize }}</dd></div>
+  <div><dt>Concession</dt><dd>{{ fee_plan.concession_amount|unlocalize }}</dd></div>
+  {% if fee_plan.concession_reason %}<div><dt>Concession reason</dt><dd>{{ fee_plan.concession_reason }}</dd></div>{% endif %}
+  <div><dt>Total Payable at Admission</dt><dd><strong>{{ fee_plan.total_admission_fee|unlocalize }}</strong></dd></div>
+</dl>

@@ -1,0 +1,13 @@
+<dl class="record-details">
+  {% if show_name %}<div><dt>Name</dt><dd>{{ guardian.full_name }}</dd></div>{% endif %}
+  <div><dt>Relation</dt><dd>{{ guardian.relation_label }}</dd></div>
+  <div><dt>Relation with Student</dt><dd>{{ guardian.student_relation_label|default:"—" }}</dd></div>
+  {% if is_school_admin %}<div><dt>CNIC</dt><dd>{{ guardian.cnic }}</dd></div>{% endif %}
+  <div><dt>Phone</dt><dd>{{ guardian.phone }}</dd></div>
+  <div><dt>Alternate phone</dt><dd>{{ guardian.phone2|default:"—" }}</dd></div>
+  <div><dt>WhatsApp</dt><dd>{{ guardian.whatsapp|default:"—" }}</dd></div>
+  <div><dt>Occupation</dt><dd>{{ guardian.occupation_label|default:"—" }}</dd></div>
+  {% if is_school_admin %}
+    <div><dt>Address</dt><dd>{{ guardian.address|linebreaksbr }}</dd></div>
+  {% endif %}
+</dl>

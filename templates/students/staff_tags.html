@@ -1,0 +1,3 @@
+{% if assignment.teacher %}<span class="badge">Teacher · {{ assignment.teacher.get_full_name|default:assignment.teacher.username }}</span>{% endif %}
+{% if assignment.head %}<span class="badge">Head · {{ assignment.head.get_full_name|default:assignment.head.username }}</span>{% endif %}
+{% if not assignment.teacher and not assignment.head %}<span class="muted">Unassigned</span>{% endif %}

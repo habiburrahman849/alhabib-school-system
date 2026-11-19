@@ -1,0 +1,1 @@
+<span class="badge {% if student.status == 'Active' %}badge-success{% elif student.status == 'Left' %}badge-warning{% endif %}">{{ student.get_status_display }}</span>

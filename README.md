@@ -53,3 +53,55 @@ Run the automated tests with PostgreSQL running and a database user that can cre
 | `accounts/tests.py`, `academics/tests.py` | Automated workflow tests |
 
 Existing sections and class-subject mappings start active after migration. When switching the current year, mappings from the previous year stay saved under that year. The Audit Log records sign-ins and changes made through the school portal and the seed command. Use the school portal for everyday administration.
+
+## Phase 2 students, guardians, and enrollments
+
+In PowerShell, run these commands from the project folder. The students migration is checked into the project, so `makemigrations students` should report no changes.
+
+```powershell
+Set-Location D:\School\alhabib_school
+.\venv\Scripts\python.exe -m pip install Pillow==13.0.0
+.\venv\Scripts\python.exe -m pip install python-docx
+.\venv\Scripts\python.exe manage.py makemigrations
+.\venv\Scripts\python.exe manage.py migrate
+.\venv\Scripts\python.exe manage.py test
+.\venv\Scripts\python.exe manage.py runserver
+```
+
+### Optional sample data
+
+Run these commands on a development or demo database before starting the server. The Phase 2 command adds 12 fictional guardians, 20 enrolled students, and six interactions. It uses the current year, creates a sample section where needed, and can be run again without duplicating the sample records.
+
+```powershell
+.\venv\Scripts\python.exe manage.py seed_phase1
+.\venv\Scripts\python.exe manage.py seed_phase2
+```
+
+### Verify the workflows
+
+1. As an Admin, open **Students → Admissions & Directory → New admission** and complete the five steps. The wizard shows the academic year and a suggested roll number. Leaving the roll number blank assigns the next available number when the admission is finalized.
+2. Use **Save as Draft** at any step, then reopen the record from **Drafts**. Before finalizing, upload the front and back of the parent or guardian CNIC and a student photo. Transfers require both the Character Certificate and the School Leaving Certificate. The Form B scan is recommended. Final submission shows the registration number, roll number, fee plan, and printable school letterhead.
+3. Try the same student and father or parent name with different capitalization, or use an existing registration number. The wizard blocks the duplicate and links to the matching record.
+4. From **Guardians & Visits**, open a guardian, log an interaction, and mark it resolved. From **Enrollments**, add a placement for another year or edit an existing one.
+5. As a Teacher, open the directory and a student profile. The profile is read-only. Drafts, identity scans, and guardian visits are restricted to Admin accounts.
+
+Use **Record exit** on a student profile to capture the date and reason while retaining enrollments and sibling links. Django’s built-in admin shows the student models as read-only and the school portal handles edits and audits. Photos and certificate scans live in the local `media/` folder. Certificate downloads require an Admin account. Back up `media/` with the school database.
+
+Registration numbers follow `ALH-001-2026` using the admission date’s year. Change **RegNoPrefix** in System Settings to set the school reference for future admissions. The yearly sequence continues across prefix changes, and previously issued numbers stay as recorded.
+
+New admission scans accept JPG, JPEG, PNG, or PDF up to 5 MB. Uploaded files stay with the draft between visits. **Cancel** leaves the draft available. **Discard draft** removes it from the directory and clears staged files while retaining an audit record.
+
+Open **Edit student** from a student profile to update details and documents, or to update the shared guardian record, admission enrollment, fee plan, and manual sibling links. A change to the previous school requires both transfer certificates. The A4 admission form prints the passport-size photo and an attachment checklist.
+
+The admission fee plan stores the admission, tuition, card, and exam fees plus any concession. Total payable is the combined fees minus the concession. The wizard records the plan without creating an invoice or payment.
+
+Under **Class Strength & Roster**, use **Assign staff** to select a teacher or head for a section and academic year. Total school strength counts active enrollments for the selected year across the school. Section totals reflect the student’s current status. Active students without an enrollment for the selected year appear as Ghost under their admission class in an Unassigned row.
+
+| Location | Phase 2 changes |
+| --- | --- |
+| `students/models.py`, `students/migrations/`, `students/admin.py` | Student records, exits, staff assignments, constraints, and Django admin registration |
+| `students/forms.py`, `students/views.py`, `students/urls.py`, `students/services.py`, `students/locking.py` | Admissions, duplicate checks, profiles, guardians, enrollment, and auditing |
+| `accounts/navigation.py`, `accounts/views.py`, `config/settings.py`, `config/urls.py` | Portal navigation, routing, and media settings |
+| `templates/students/`, `static/students/`, `templates/school/base.html` | Directory, admission, profiles, print styling, and offline interactions |
+| `students/roster.py`, `students/exports.py`, `accounts/migrations/0002_registration_settings.py` | Class strength, Word export, and registration settings |
+| `students/management/commands/seed_phase2.py`, `students/tests.py` | Demo data and PostgreSQL workflow coverage |

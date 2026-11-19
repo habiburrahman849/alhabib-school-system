@@ -1,0 +1,19 @@
+<dl class="record-details">
+  <div><dt>Date of birth</dt><dd>{{ student.date_of_birth|date:"d M Y" }}</dd></div>
+  <div><dt>Gender</dt><dd>{{ student.get_gender_display }}</dd></div>
+  <div><dt>Father’s name</dt><dd>{{ student.father_name }}</dd></div>
+  <div><dt>GR no.</dt><dd>{{ student.gr_no|default:"—" }}</dd></div>
+  {% if is_school_admin %}<div><dt>Form B</dt><dd>{{ student.form_b|default:"—" }}</dd></div>{% endif %}
+  <div><dt>Home address</dt><dd>{{ student.home_address|linebreaksbr }}</dd></div>
+  <div><dt>Village</dt><dd>{{ student.village|default:"—" }}</dd></div>
+  <div><dt>District</dt><dd>{{ student.district|default:"—" }}</dd></div>
+  <div><dt>Admission date</dt><dd>{{ student.admission_date|date:"d M Y" }}</dd></div>
+  <div><dt>Admission class</dt><dd>{{ student.admission_class }}</dd></div>
+  <div><dt>Previous school</dt><dd>{{ student.previous_school|default:"—" }}</dd></div>
+  <div><dt>Character certificate</dt><dd>
+    {% if student.character_certificate_received %}<span class="badge badge-success">Received</span>{% else %}<span class="badge">Pending</span>{% endif %}
+    {% if is_school_admin and student.character_certificate_file and not auto_print and tab %}
+      <a class="back-link certificate-link" href="{% url 'students:certificate' student.pk %}">Download scan</a>
+    {% endif %}
+  </dd></div>
+</dl>

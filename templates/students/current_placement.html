@@ -1,0 +1,10 @@
+{% if placement %}
+  <dl class="record-details">
+    <div><dt>Academic year</dt><dd>{{ placement.academic_year.year_name }}</dd></div>
+    <div><dt>Class / section</dt><dd>{{ placement.school_class }} / {{ placement.section.section_name }}</dd></div>
+    <div><dt>Roll no.</dt><dd>{{ placement.roll_no }}</dd></div>
+    <div><dt>Result</dt><dd>{{ placement.get_result_display }}</dd></div>
+  </dl>
+{% else %}
+  <p class="muted">No enrollment in the current academic year.</p>
+{% endif %}

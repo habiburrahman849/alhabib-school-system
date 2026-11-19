@@ -1,0 +1,41 @@
+{% extends "students/base.html" %}
+{% block content %}
+<div class="page-heading split">
+  <div><h1>Admissions &amp; Directory</h1><p>{% if display_year %}Showing placements for {{ display_year.year_name }}{% else %}Showing the latest matching placements{% endif %}</p></div>
+  {% if is_school_admin %}<a class="button button-primary" href="{% url 'students:admit' %}">{% include "school/icon.html" with name="plus" %} New admission</a>{% endif %}
+</div>
+{% include "school/tabs.html" with items=module_tabs label="Students" %}
+{% if is_school_admin %}
+  <nav class="directory-pills" aria-label="Directory views">
+    <a class="button button-small{% if not drafts %} button-primary{% endif %}" href="{% url 'students:directory' %}"{% if not drafts %} aria-current="page"{% endif %}>Students</a>
+    <a class="button button-small{% if drafts %} button-primary{% endif %}" href="{% url 'students:directory' %}?status=Draft"{% if drafts %} aria-current="page"{% endif %}>Drafts</a>
+  </nav>
+{% endif %}
+<div class="panel">
+  {% include "students/filters.html" %}
+  <div class="table-scroll">
+    <table aria-label="Student directory">
+      <thead><tr><th scope="col">Student</th><th scope="col">Registration no.</th><th scope="col">Father’s name</th><th scope="col">Class / section</th><th scope="col">Roll no.</th><th scope="col">Guardian phone</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for student in page %}
+          <tr>
+            <th scope="row">
+              {% if drafts %}<a class="student-name record-link" href="{% url 'students:edit_draft' student.pk %}">{{ student.full_name|default:"Untitled draft" }}</a>
+              {% else %}<a class="student-name record-link" href="{% url 'students:profile' student.pk %}">{% include "students/photo.html" %}<span>{{ student.full_name }}</span></a>{% endif %}
+            </th>
+            <td>{{ student.registration_no }}</td><td>{{ student.father_name }}</td>
+            {% with placement=student.visible_enrollments.0 %}
+              <td>{% if placement %}{{ placement.school_class }} / {{ placement.section.section_name }}
+                  {% if not display_year %}<small class="subline">{{ placement.academic_year.year_name }}</small>{% endif %}
+                {% else %}—{% endif %}</td>
+              <td>{{ placement.roll_no|default:"—" }}</td>
+            {% endwith %}
+            <td>{{ student.guardian.phone }}</td><td>{% include "students/status.html" %}</td>
+          </tr>
+        {% empty %}<tr><td class="empty-state" colspan="7">No students match these filters.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "school/pagination.html" %}
+</div>
+{% endblock %}

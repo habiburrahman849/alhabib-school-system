@@ -1,0 +1,57 @@
+{% extends "students/base.html" %}
+{% block content %}
+<div class="page-heading"><h1>{{ page_title }}</h1><p>Review enrollment and class staff by academic year.</p></div>
+{% include "school/tabs.html" with items=module_tabs label="Students" %}
+{% if year %}
+  <section class="stat-grid roster-strength" aria-label="School strength">
+    <div class="panel stat-card"><div class="stat-label">Total School Strength</div><div class="stat-value">{{ school_strength }}</div><p class="muted">Active enrolled students across the school · {{ year.year_name }}</p></div>
+  </section>
+{% endif %}
+<div class="panel">
+  {% include "students/filters.html" %}
+  {% if year %}
+    <div class="table-scroll">
+      <table aria-label="Class and section strength">
+        <thead><tr><th scope="col">Class / section</th><th scope="col">Active</th><th scope="col">Boys</th><th scope="col">Girls</th><th scope="col">Left</th><th scope="col">Migrated</th><th scope="col">Alumni</th><th scope="col">Ghost</th><th scope="col">Class teacher / head</th></tr></thead>
+        <tbody>
+          {% for school_class, section, row, staff in rows %}
+          <tr>
+            <th scope="row">{{ school_class }} / {{ section.section_name|default:"Unassigned" }}</th>
+            <td>{{ row.active|default:0 }}</td><td>{{ row.boys|default:0 }}</td><td>{{ row.girls|default:0 }}</td>
+            <td>{{ row.left|default:0 }}</td><td>{{ row.migrated|default:0 }}</td><td>{{ row.alumni|default:0 }}</td><td>{{ row.ghost|default:0 }}</td>
+            <td><div class="staff-tags">{% include "students/staff_tags.html" with assignment=staff %}
+              {% if section %}<a class="button button-small" href="{% url 'students:assign_staff' year.pk section.pk %}">Assign staff</a>{% endif %}
+            </div></td>
+          </tr>
+          {% empty %}<tr><td class="empty-state" colspan="9">No sections match these filters.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}<p class="empty-state">Select an academic year to see class strength and the roster.</p>{% endif %}
+</div>
+{% if year %}
+  <p class="help-text">Ghost counts show active students without an enrollment for this year. They appear under their admission class in the Unassigned row.</p>
+  <h2 class="student-section-heading">Student roster</h2>
+  <div class="panel">
+    <div class="table-scroll">
+      <table aria-label="Student roster">
+        <thead><tr><th scope="col">Student</th><th scope="col">Registration no.</th><th scope="col">GR no.</th><th scope="col">Class / section</th><th scope="col">Roll no.</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          {% for student in page %}
+          <tr>
+            <th scope="row"><a class="record-link" href="{% url 'students:profile' student.pk %}">{{ student.full_name }}</a></th>
+            <td>{{ student.registration_no }}</td><td>{{ student.gr_no|default:"—" }}</td>
+            {% with placement=student.visible_enrollments.0 %}
+              <td>{% if placement %}{{ placement.school_class }} / {{ placement.section.section_name }}{% else %}{{ student.admission_class }} / Unassigned{% endif %}</td>
+              <td>{{ placement.roll_no|default:"—" }}</td>
+              <td>{% if not placement and student.status == 'Active' %}<span class="badge badge-warning">Ghost</span>{% else %}{% include "students/status.html" %}{% endif %}</td>
+            {% endwith %}
+          </tr>
+          {% empty %}<tr><td class="empty-state" colspan="6">No students match these filters.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "school/pagination.html" %}
+  </div>
+{% endif %}
+{% endblock %}

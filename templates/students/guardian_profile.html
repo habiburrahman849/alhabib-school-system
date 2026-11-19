@@ -1,0 +1,20 @@
+{% extends "students/base.html" %}
+{% block content %}
+<a class="back-link profile-back" href="{% url 'students:guardians' %}">{% include "school/icon.html" with name="arrow-left" %} Guardians &amp; Visits</a>
+<div class="page-heading split">
+  <div><h1>{{ guardian.full_name }}</h1><p>Guardian record</p></div>
+  <div class="profile-actions"><a class="button" href="{% url 'students:edit_guardian' guardian.pk %}">Edit guardian</a>
+    <a class="button button-primary" href="{% url 'students:add_interaction' guardian.pk %}">{% include "school/icon.html" with name="plus" %} Log interaction</a></div>
+</div>
+{% include "school/tabs.html" with items=module_tabs label="Students" %}
+<div class="student-record-grid">
+  <section class="panel record-panel"><h2>Contact details</h2>{% include "students/guardian_details.html" %}</section>
+  <section class="panel record-panel"><h2>Linked students</h2>{% include "students/linked_students.html" with students=guardian.students.all empty_message="No students are linked to this guardian." %}</section>
+</div>
+<h2 class="student-section-heading">Interaction history</h2>
+<div class="panel record-panel quick-panel">
+  <p class="muted">{{ open_interactions }} open interaction{{ open_interactions|pluralize }}</p>
+  {% include "students/quick_interaction.html" %}
+</div>
+{% include "students/interactions.html" with interactions=page manage_interactions=True %}
+{% endblock %}

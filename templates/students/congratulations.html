@@ -1,0 +1,24 @@
+{% extends "students/base.html" %}
+{% block content %}
+<div class="page-heading admission-heading">
+  {% include "students/back_to_students.html" %}
+  <h1>Congratulations!</h1>
+</div>
+<section class="panel record-panel wizard-success">
+  <span class="badge badge-success">100% complete</span>
+  <p>{{ student.full_name }} has been admitted and enrolled.</p>
+  <dl class="record-details">
+    <div><dt>Registration no.</dt><dd>{{ student.registration_no }}</dd></div>
+    <div><dt>Roll no.</dt><dd>{{ placement.roll_no }}</dd></div>
+    <div><dt>Class / section</dt><dd>{{ placement.school_class }} / {{ placement.section.section_name }}</dd></div>
+    <div><dt>Academic year</dt><dd>{{ placement.academic_year.year_name }}</dd></div>
+  </dl>
+  {% if fee_plan %}<h2 class="student-section-heading">Fee summary</h2>{% include "students/fee_plan.html" %}{% endif %}
+  <div class="form-actions wizard-actions">
+    <a class="button wizard-green" href="{% url 'students:admission_print' student.pk %}?print=1">Print Admission Form (School Letterhead)</a>
+    <a class="button wizard-green" href="{% url 'students:profile' student.pk %}">View Student Profile</a>
+    <a class="button wizard-green" href="{% url 'students:word_profile' student.pk %}">Export Word (.docx)</a>
+    <a class="button wizard-green" href="{% url 'students:admit' %}">Admit Another Student</a>
+  </div>
+</section>
+{% endblock %}

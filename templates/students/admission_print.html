@@ -1,0 +1,76 @@
+{% extends "students/base.html" %}
+{% block title %}Admission form · {{ student.full_name }}{% endblock %}
+{% block body %}
+<main class="student-print">
+  <div class="print-controls">
+    <a class="back-link" href="{% url 'students:profile' student.pk %}">Back to student profile</a>
+    <button class="button button-primary" type="button" data-print{% if auto_print %} data-auto-print{% endif %}>Print / Save PDF</button>
+  </div>
+  <article class="print-sheet admission-letter">
+    <header class="print-header">
+      <div><h2>{{ letterhead.SchoolName|default:"Al-Habib School" }}</h2>
+        {% if letterhead.Address %}<p>{{ letterhead.Address|linebreaksbr }}</p>{% endif %}
+        {% if letterhead.Phone %}<p>{{ letterhead.Phone }}</p>{% endif %}
+        <h1>Student Admission Form</h1>
+      </div>
+      <div class="admission-photo-box">
+        {% if student.photo %}<img src="{% url 'students:photo' student.pk %}" alt="{{ student.full_name }}">
+        {% else %}<span>Student photo</span>{% endif %}
+      </div>
+    </header>
+    <section><h2>Student basic details</h2>
+      <dl class="record-details">
+        <div><dt>Name</dt><dd>{{ student.full_name }}</dd></div>
+        <div><dt>Registration no.</dt><dd>{{ student.registration_no }}</dd></div>
+        <div><dt>GR no.</dt><dd>{{ student.gr_no|default:"—" }}</dd></div>
+        <div><dt>Gender</dt><dd>{{ student.get_gender_display }}</dd></div>
+        <div><dt>Date of birth</dt><dd>{{ student.date_of_birth|date:"d M Y" }}</dd></div>
+        <div><dt>Admission date</dt><dd>{{ student.admission_date|date:"d M Y" }}</dd></div>
+        <div><dt>Class / section</dt><dd>{{ student.admission_class }}{% if placement %} / {{ placement.section.section_name }}{% endif %}</dd></div>
+        <div><dt>Roll no.</dt><dd>{{ placement.roll_no|default:"—" }}</dd></div>
+        <div><dt>Academic year</dt><dd>{{ placement.academic_year.year_name|default:"—" }}</dd></div>
+      </dl>
+    </section>
+    <section><h2>Father &amp; guardian</h2>
+      <dl class="record-details">
+        <div><dt>Father / parent</dt><dd>{{ student.father_name }}</dd></div>
+        <div><dt>Guardian</dt><dd>{{ student.guardian.full_name }} · {{ student.guardian.relation_label }}</dd></div>
+        <div><dt>Relation with Student</dt><dd>{{ student.guardian.student_relation_label|default:"—" }}</dd></div>
+        <div><dt>Guardian CNIC</dt><dd>{{ guardian_cnic }}</dd></div>
+        <div><dt>Occupation</dt><dd>{{ student.guardian.occupation_label|default:"—" }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ student.guardian.phone }}</dd></div>
+        <div><dt>Phone 2 / WhatsApp</dt><dd>{{ student.guardian.phone2|default:"—" }} / {{ student.guardian.whatsapp|default:"—" }}</dd></div>
+        <div><dt>Orphan</dt><dd>{{ student.is_orphan|yesno:"Yes,No" }}</dd></div>
+      </dl>
+    </section>
+    <section><h2>Other information &amp; siblings</h2>
+      <dl class="record-details">
+        <div><dt>Location</dt><dd>{{ student.tehsil|default:"—" }} / {{ student.village|default:"—" }} / {{ student.city|default:"—" }} / {{ student.district|default:"—" }}</dd></div>
+        <div><dt>Present address</dt><dd>{{ student.home_address|linebreaksbr }}</dd></div>
+        <div><dt>Permanent address</dt><dd>{{ student.permanent_address|default:"—"|linebreaksbr }}</dd></div>
+        <div><dt>Hafiz-ul-Quran</dt><dd>{{ student.is_hafiz_ul_quran|yesno:"Yes,No" }}</dd></div>
+        <div><dt>Hobbies / skills</dt><dd>{{ student.hobbies_skills|default:"—" }}</dd></div>
+        <div><dt>Sports</dt><dd>{{ student.sports|default:"—" }}</dd></div>
+        <div><dt>Previous school</dt><dd>{{ student.previous_school|default:"—" }}</dd></div>
+        <div><dt>Character certificate received</dt><dd>{{ student.character_certificate_received|yesno:"Yes,No" }}</dd></div>
+        <div><dt>Remarks</dt><dd>{{ student.remarks|default:"—"|linebreaksbr }}</dd></div>
+        <div><dt>Siblings</dt><dd>
+          {% for sibling in automatic_siblings %}{{ sibling.full_name }} ({{ sibling.registration_no }})<br>{% endfor %}
+          {% for sibling in manual_siblings %}{{ sibling.full_name }} ({{ sibling.registration_no }})<br>{% endfor %}
+          {% if not automatic_siblings and not manual_siblings %}—{% endif %}
+        </dd></div>
+      </dl>
+    </section>
+    <section><h2>Student fee plan</h2>{% if fee_plan %}{% include "students/fee_plan.html" %}{% else %}<p>No admission fee plan recorded.</p>{% endif %}</section>
+    <section><h2>Attached Documents Checklist</h2>
+      <table class="letter-document-table">
+        <thead><tr><th scope="col">Document</th><th scope="col">Status</th><th scope="col">Document</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for row in checklist_rows %}
+          <tr>{% for name, uploaded in row %}<th scope="row">{{ name }}</th><td>{% if uploaded %}[✓] Attached{% else %}[ ] Not Attached{% endif %}</td>{% endfor %}</tr>
+        {% endfor %}</tbody>
+      </table>
+    </section>
+    <div class="principal-stamp"><strong>Principal Signature &amp; Official Stamp</strong></div>
+  </article>
+</main>
+{% endblock %}

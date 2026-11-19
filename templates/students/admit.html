@@ -1,0 +1,113 @@
+{% extends "students/base.html" %}
+{% block content %}
+<div class="page-heading admission-heading">
+  {% include "students/back_to_students.html" %}
+  <h1>{{ page_title }}</h1>
+  {% if draft %}<p>Draft · {{ draft.student.registration_no }}</p>{% endif %}
+</div>
+<div class="admission-wizard">
+  <section class="panel wizard-progress" aria-label="Admission progress">
+    <div class="wizard-progress-heading"><strong>Step {{ step }} of 5</strong><span>{{ progress }}% complete</span></div>
+    <progress value="{{ progress }}" max="100" aria-label="Completed phases">{{ progress }}%</progress>
+    <ol>
+      {% for number, title, link in tabs %}
+        <li class="{% if number == step %}current-step{% elif link %}completed-step{% endif %}">
+          {% if number == step %}<span aria-current="step"><b>{{ number }}</b> {{ title }}</span>
+          {% elif link %}<a href="{{ link }}"><b>{{ number }}</b> {{ title }}<span class="sr-only"> completed</span></a>
+          {% else %}<span><b>{{ number }}</b> {{ title }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+  <form method="post" enctype="multipart/form-data" class="student-entry wizard-entry" novalidate data-admission-wizard
+        {% if step == 1 and not draft %}data-registration-url="{% url 'students:registration_preview' %}"{% endif %}>
+    {% csrf_token %}
+    <input type="hidden" name="step" value="{{ step }}">
+    {% if draft %}<input type="hidden" name="revision" value="{{ draft.revision }}">{% endif %}
+    <section class="panel student-form-panel">
+      <h2>{{ step_title }}</h2>
+      {{ form.non_field_errors }}
+      {% if duplicate %}
+        <p class="notice error">
+          {% if duplicate.status == 'Draft' %}
+            <a href="{% url 'students:edit_draft' duplicate.pk %}">Open existing draft · {{ duplicate.registration_no }}</a>
+          {% else %}
+            <a href="{% url 'students:profile' duplicate.pk %}">Open {{ duplicate.full_name }} · {{ duplicate.registration_no }}</a>
+          {% endif %}
+        </p>
+      {% endif %}
+      {% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+      {% if step == 1 %}
+        {% if year %}<p class="wizard-note muted">Academic year {{ year.year_name }}</p>{% endif %}
+        <div class="form-grid" data-placement data-year="{{ year.pk|default:'' }}" data-roll-url="{% url 'students:suggested_roll' %}">
+          {% for field in form.visible_fields %}{% include "students/field.html" %}{% endfor %}
+          <p class="help-text wizard-roll" data-roll-summary aria-live="polite"></p>
+        </div>
+      {% elif step == 2 %}
+        <div class="form-grid">
+          {% include "students/field.html" with field=form.guardian_mode %}
+          {% include "students/field.html" with field=form.father_name %}
+          {% include "students/field.html" with field=form.is_orphan %}
+        </div>
+        <div class="guardian-mode" data-wizard-existing>
+          {% include "students/guardian_search.html" %}
+          {% include "students/field.html" with field=form.existing_guardian %}
+        </div>
+        <div class="guardian-mode form-grid" data-wizard-new>
+          {% include "students/field.html" with field=form.guardian_is_father %}
+          {% include "students/field.html" with field=form.guardian_full_name %}
+          {% include "students/field.html" with field=form.guardian_relation %}
+          <div data-other-for="guardian_relation">{% include "students/field.html" with field=form.guardian_relation_other required=True %}</div>
+          {% include "students/field.html" with field=form.guardian_student_relation %}
+          <div data-other-for="guardian_student_relation">{% include "students/field.html" with field=form.guardian_student_relation_other required=True %}</div>
+          {% include "students/field.html" with field=form.guardian_cnic %}
+          {% include "students/field.html" with field=form.guardian_occupation %}
+          <div data-other-for="guardian_occupation">{% include "students/field.html" with field=form.guardian_occupation_other required=True %}</div>
+          {% include "students/field.html" with field=form.guardian_phone %}
+          {% include "students/field.html" with field=form.guardian_phone2 %}
+          {% include "students/field.html" with field=form.guardian_whatsapp %}
+        </div>
+      {% elif step == 3 %}
+        <div class="form-grid">
+          {% for field in form.visible_fields %}
+            {% if field.name != 'siblings' and field.name != 'sports' and field.name != 'previous_school' and field.name != 'character_certificate_received' %}
+              {% include "students/field.html" %}
+            {% endif %}
+          {% endfor %}
+        </div>
+        <div class="guardian-mode">{% include "students/field.html" with field=form.sports %}</div>
+        <div class="guardian-mode form-grid" data-previous-school-fields>
+          {% include "students/field.html" with field=form.previous_school %}
+          {% include "students/field.html" with field=form.character_certificate_received %}
+        </div>
+        <div class="guardian-mode" data-sibling-choices>
+          <div class="field" hidden data-sibling-search>
+            <label for="sibling-search">Find a sibling</label>
+            <input id="sibling-search" type="search" placeholder="Search by name or registration number">
+          </div>
+          {% include "students/field.html" with field=form.siblings %}
+          <p class="help-text">Hold Ctrl or Command to select multiple students. Students with the same guardian are linked automatically.</p>
+        </div>
+      {% elif step == 4 %}
+        <div class="form-grid">
+          {% for field in form.visible_fields %}{% include "students/field.html" %}{% endfor %}
+        </div>
+        <div class="panel record-panel wizard-fee-total"><strong>Total Payable at Admission</strong>
+          <output data-fee-total aria-live="polite">Calculated when you continue</output>
+        </div>
+      {% else %}
+        <p class="wizard-note muted">Files stay with the draft. Students transferring from a previous school need a character certificate.</p>
+        {% include "students/document_table.html" %}
+      {% endif %}
+    </section>
+    <div class="form-actions wizard-actions">
+      {% if step == 5 %}<button class="button wizard-green" name="action" value="finalize" type="submit">Add Student</button>
+      {% else %}<button class="button wizard-green" name="action" value="next" type="submit">Next Step</button>{% endif %}
+      <button class="button wizard-secondary" name="action" value="save" type="submit">Save as Draft</button>
+      {% if back %}<a class="button wizard-secondary" href="{{ back }}">Back</a>{% endif %}
+      <a class="button wizard-red" href="{% url 'students:directory' %}{% if draft %}?status=Draft{% endif %}">Cancel</a>
+      {% if draft %}<button class="button wizard-red" name="action" value="discard" type="submit" data-discard>Discard draft</button>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

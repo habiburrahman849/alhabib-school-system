@@ -1,0 +1,49 @@
+{% extends "students/base.html" %}
+{% block content %}
+<div class="page-heading">
+  <a class="back-link" href="{{ back_url }}">{% include "school/icon.html" with name="arrow-left" %} Back to profile</a>
+  <h1>{{ page_title }}</h1>
+</div>
+{% include "school/tabs.html" with items=module_tabs label="Students" %}
+<form class="student-entry" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <section class="panel student-form-panel">
+    <h2>Student details, address &amp; documents</h2>
+    <div class="form-grid">
+      {{ form.non_field_errors }}
+      {% for field in form.visible_fields %}
+        {% if field.name == 'guardian' %}<div>{% include "students/guardian_search.html" %}{% include "students/field.html" %}</div>
+        {% elif field.name == 'previous_school' or field.name == 'character_certificate_received' %}
+          <div data-edit-transfer>{% include "students/field.html" %}</div>
+        {% else %}{% include "students/field.html" %}{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  <section class="panel student-form-panel">
+    <h2>Guardian details</h2>
+    <label class="inline-checkbox"><input type="checkbox" name="edit_guardian" {% if guardian_form.is_bound %}checked{% endif %}> Update the current guardian’s shared record</label>
+    <div class="form-grid guardian-mode" data-edit-option="edit_guardian">{% include "students/fields.html" with form=guardian_form %}</div>
+  </section>
+  <section class="panel student-form-panel">
+    <h2>Admission enrollment</h2>
+    <label class="inline-checkbox"><input type="checkbox" name="edit_placement" {% if placement_form.is_bound or has_placement %}checked{% endif %}> Save admission enrollment details</label>
+    <div class="form-grid guardian-mode" data-edit-option="edit_placement" data-placement data-roll-url="{% url 'students:suggested_roll' %}"
+         data-enrollment="{{ placement_form.instance.pk|default:'' }}">
+      {% include "students/fields.html" with form=placement_form %}
+      <p class="help-text wizard-roll" data-roll-summary aria-live="polite"></p>
+    </div>
+  </section>
+  <section class="panel student-form-panel">
+    <h2>Admission fee plan</h2>
+    <label class="inline-checkbox"><input type="checkbox" name="edit_fees" {% if fee_form.is_bound or has_fee_plan %}checked{% endif %}> Save fee plan details</label>
+    <div class="form-grid guardian-mode" data-edit-option="edit_fees">{% include "students/fields.html" with form=fee_form %}</div>
+  </section>
+  <section class="panel student-form-panel">
+    <h2>Siblings</h2>
+    <input type="hidden" name="edit_siblings" value="1">
+    {% include "students/fields.html" with form=siblings_form %}
+    <p class="help-text">Students with the same guardian are linked automatically.</p>
+  </section>
+  <div class="form-actions"><button class="button button-primary" type="submit">Save changes</button><a class="button" href="{{ back_url }}">Cancel</a></div>
+</form>
+{% endblock %}

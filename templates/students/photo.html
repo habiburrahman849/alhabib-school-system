@@ -1,0 +1,7 @@
+<span class="student-avatar {{ size|default:'' }}">
+  {% if student.photo %}
+    <img src="{% url 'students:photo' student.pk %}" alt="{{ student.full_name }}" width="120" height="120">
+  {% else %}
+    <span aria-hidden="true">{{ student.initials }}</span>
+  {% endif %}
+</span>

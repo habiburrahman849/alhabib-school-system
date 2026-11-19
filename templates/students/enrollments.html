@@ -1,0 +1,27 @@
+{% extends "students/base.html" %}
+{% block content %}
+<div class="page-heading split">
+  <div><h1>{{ page_title }}</h1><p>Review class placements and enrollment results by academic year.</p></div>
+  <a class="button button-primary" href="{% url 'students:add_enrollment' %}">{% include "school/icon.html" with name="plus" %} Add enrollment</a>
+</div>
+{% include "school/tabs.html" with items=module_tabs label="Students" %}
+<div class="panel">
+  {% include "students/filters.html" %}
+  <div class="table-scroll">
+    <table aria-label="Enrollments">
+      <thead><tr><th scope="col">Student</th><th scope="col">Academic year</th><th scope="col">Class / section</th><th scope="col">Roll no.</th><th scope="col">Result</th><th scope="col" class="actions-column">Actions</th></tr></thead>
+      <tbody>
+        {% for placement in page %}
+          <tr>
+            <th scope="row"><a class="record-link" href="{% url 'students:profile' placement.student_id %}">{{ placement.student.full_name }}</a><small class="subline">{{ placement.student.registration_no }}</small></th>
+            <td>{{ placement.academic_year.year_name }}</td><td>{{ placement.school_class }} / {{ placement.section.section_name }}</td>
+            <td>{{ placement.roll_no }}</td><td><span class="badge">{{ placement.get_result_display }}</span></td>
+            <td><div class="row-actions"><a class="button button-small" href="{% url 'students:edit_enrollment' placement.pk %}" aria-label="Edit enrollment for {{ placement.student.full_name }}">Edit</a></div></td>
+          </tr>
+        {% empty %}<tr><td class="empty-state" colspan="6">No enrollments match these filters.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "school/pagination.html" %}
+</div>
+{% endblock %}

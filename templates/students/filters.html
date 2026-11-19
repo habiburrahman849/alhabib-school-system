@@ -1,0 +1,11 @@
+<form class="table-tools placement-filters" method="get" data-placement>
+  {% for field in filters %}
+    <div class="filter-field {% if field.name == 'q' %}filter-search{% endif %}">
+      {{ field.label_tag }}{{ field }}{{ field.errors }}
+    </div>
+  {% endfor %}
+  <div class="filter-actions">
+    <button class="button" type="submit">Filter</button>
+    {% if request.GET %}<a class="back-link" href="{{ request.path }}">Clear</a>{% endif %}
+  </div>
+</form>

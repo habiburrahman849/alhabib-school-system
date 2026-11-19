@@ -8,4 +8,5 @@ SYSTEM_DEFAULTS = {
     'LateFinePerDay': ('0', 'Daily late fine in PKR'),
     'PeriodMinutes': ('40', 'Class period length in minutes'),
     'PromotionMinPercentage': ('40', 'Minimum promotion percentage'),
+    'RegNoPrefix': ('ALH', 'School reference prefix for admission numbers'),
 }

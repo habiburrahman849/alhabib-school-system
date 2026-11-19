@@ -1,0 +1,24 @@
+{% extends "students/base.html" %}
+{% block title %}{{ student.full_name }} · Student profile{% endblock %}
+{% block body %}
+<main class="student-print">
+  <div class="print-controls">
+    <a class="back-link" href="{% url 'students:profile' student.pk %}">{% include "school/icon.html" with name="arrow-left" %} Back to profile</a>
+    <button class="button button-primary" type="button" data-print{% if auto_print %} data-auto-print{% endif %}>Print / Save PDF</button>
+  </div>
+  <article class="print-sheet">
+    <header class="print-header">
+      <div class="brand"><span class="brand-icon">{% include "school/icon.html" with name="school" %}</span>{{ school_name }}</div>
+      <span>Student profile</span>
+    </header>
+    <div class="student-title print-identity">
+      {% include "students/photo.html" with size="profile-photo" %}
+      <div><h1>{{ student.full_name }}</h1><p>{{ student.registration_no }} · {{ student.get_status_display }}</p></div>
+    </div>
+    <section><h2>Personal &amp; admission details</h2>{% include "students/personal_details.html" %}</section>
+    <section><h2>Guardian</h2>{% include "students/guardian_details.html" with guardian=student.guardian show_name=True %}</section>
+    <section><h2>Current enrollment</h2>{% include "students/current_placement.html" %}</section>
+    {% if exit %}<section><h2>Latest exit</h2><p>{{ exit.get_exit_type_display }} · {{ exit.exit_date|date:"d M Y" }}</p></section>{% endif %}
+  </article>
+</main>
+{% endblock %}

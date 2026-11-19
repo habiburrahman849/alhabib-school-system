@@ -1,0 +1,8 @@
+{% extends "students/base.html" %}
+{% block content %}
+<section class="panel record-panel">
+  <h1>Draft discarded</h1>
+  <p>Registration {{ draft.student.registration_no }}</p>
+  <a class="button record-action" href="{% url 'students:directory' %}?status=Draft">Back to drafts</a>
+</section>
+{% endblock %}

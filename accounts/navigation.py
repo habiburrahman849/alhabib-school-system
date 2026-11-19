@@ -32,7 +32,12 @@ def school_navigation(request):
                 link('Accountant Overview', 'accounts:accountant'),
             ]),
             ('Academics', 'book', [link(label, 'academics:list', slug) for label, slug in ACADEMICS]),
-            ('Students', 'users', link('Students', 'accounts:admin_placeholder', 'students', phase='Phase 2')),
+            ('Students', 'users', [
+                link('Admissions & Directory', 'students:directory'),
+                link('Enrollments', 'students:enrollments'),
+                link('Guardians & Visits', 'students:guardians'),
+                link('Class Strength & Roster', 'students:roster'),
+            ]),
             ('Staff & Attendance', 'clock', link('Staff & Attendance', 'accounts:admin_placeholder', 'staff', phase='Phase 3')),
             ('Fees & Finance', 'wallet', link('Fees & Finance', 'accounts:admin_placeholder', 'finance', phase='Phase 4')),
             ('Exams & Documents', 'file', link('Exams & Documents', 'accounts:admin_placeholder', 'exams', phase='5–6')),
@@ -44,18 +49,23 @@ def school_navigation(request):
     else:
         groups = [
             ('My Dashboard', 'dashboard', link('My Dashboard', 'accounts:teacher_dashboard')),
+            ('Students', 'users', link('Students', 'students:directory')),
             ('Attendance', 'clock', [link('Check In / Check Out', 'accounts:teacher_placeholder', 'attendance')]),
             ('Academics', 'book', [link('My Classes & Timetable', 'accounts:teacher_placeholder', 'academics')]),
             ('Weekly Tests & Marks', 'file', link('Weekly Tests & Marks', 'accounts:teacher_placeholder', 'marks', phase='Phase 5')),
             ('Notifications', 'bell', notice),
         ]
     path = request.path
+    student_directory = reverse('students:directory')
+    student_admin_pages = tuple(reverse(f'students:{key}') for key in ('enrollments', 'guardians', 'roster'))
     navigation = []
     for label, icon, entries in groups:
         grouped = isinstance(entries, list)
         items = entries if grouped else [entries]
         for item in items:
             item['active'] = path.startswith(item['url'])
+            if item['url'] == student_directory and path.startswith(student_admin_pages):
+                item['active'] = False
         navigation.append((label, icon, items, grouped, any(item['active'] for item in items)))
     for tab in system_tabs + dashboard_tabs:
         tab['active'] = path.startswith(tab['url'])

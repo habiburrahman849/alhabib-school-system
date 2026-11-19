@@ -63,6 +63,9 @@ class SettingForm(forms.Form):
             value = {'1': 'true', '0': 'false', 'yes': 'true', 'no': 'false'}.get(
                 value.lower(), value.lower()
             )
+        elif key == 'RegNoPrefix':
+            field = forms.RegexField(r'^[A-Za-z][A-Za-z0-9]{0,11}$', max_length=12,
+                                     help_text='Use up to 12 letters and digits, starting with a letter.')
         else:
             field = forms.CharField(max_length=500, required=key == 'SchoolName')
         field.label = setting.description if setting and setting.description else description
