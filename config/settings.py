@@ -37,6 +37,17 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Al-Habib School System apps
+    'accounts',
+    'academics',
+    'students',
+    'staff',
+    'attendance',
+    'exams',
+    'fees',
+    'finance',
+    'documents',
+    'reports',
 ]
 
 MIDDLEWARE = [
