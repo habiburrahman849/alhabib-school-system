@@ -1,0 +1,29 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+<section class="panel exam-panel">
+  <div class="exam-title">
+    <div><h2>{{ exam.name }} · {{ schedule.subject }}</h2>
+      <p class="muted">{{ schedule.school_class }} / {{ section_obj.section_name }} · Total {{ schedule.total_marks }} · Pass mark {{ schedule.pass_marks }}</p>
+    </div>
+    {% if exam.is_locked %}{% include "exams/status.html" with status="Finalized" %}{% endif %}
+  </div>
+  {% if exam.is_locked %}<p class="notice">This exam is finalized. Marks are read-only.</p>{% endif %}
+  <form method="post" data-marks-form>
+    {% csrf_token %}{{ form.non_field_errors }}
+    <div class="table-scroll"><table aria-label="Marks for this section">
+      <thead><tr><th scope="col">Roll</th><th scope="col">Student</th><th scope="col">Registration no.</th><th scope="col">Obtained marks</th><th scope="col">Absent</th></tr></thead>
+      <tbody>{% for enrollment, mark, absent in rows %}<tr data-mark-row>
+        <td>{{ enrollment.roll_no }}</td><th scope="row">{{ enrollment.student.full_name }}</th><td>{{ enrollment.student.registration_no }}</td>
+        {% if exam.is_locked %}
+          <td>{{ mark.value|default_if_none:"—" }}</td><td>{{ absent.value|yesno:"Yes,No" }}</td>
+        {% else %}
+          <td class="exam-mark"><label class="sr-only" for="{{ mark.id_for_label }}">{{ mark.label }}</label>{{ mark }}{{ mark.errors }}</td>
+          <td><label class="sr-only" for="{{ absent.id_for_label }}">{{ absent.label }}</label>{{ absent }}{{ absent.errors }}</td>
+        {% endif %}
+      </tr>{% empty %}<tr><td colspan="5" class="empty-state">No enrolled students for this section and exam.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if rows and not exam.is_locked %}<div class="form-actions"><button class="button exam-green" type="submit">Save Marks</button></div>{% endif %}
+  </form>
+</section>
+{% endblock %}

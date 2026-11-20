@@ -1,0 +1,39 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<div class="finance-cards">
+  <section class="panel finance-panel"><h2>Cash in Hand</h2><strong class="finance-total">PKR {{ cash_in_hand }}</strong></section>
+  <section class="panel finance-panel">
+    <div class="finance-title"><h2>Bank Balances</h2><a class="button button-small" href="{% url 'finance:options' 'banks' %}">Manage bank accounts</a></div>
+    <dl class="finance-bank-list">
+      {% for bank in banks %}<div><dt>{{ bank.bank_name }} · {{ bank.account_title }}{% if not bank.is_active %} <span class="badge">Inactive</span>{% endif %}</dt><dd>PKR {{ bank.balance }}</dd></div>
+      {% empty %}<div><dt>No bank accounts configured.</dt></div>{% endfor %}
+    </dl>
+  </section>
+  <section class="panel finance-panel"><h2>Total Funds</h2><strong class="finance-total">PKR {{ total_balance }}</strong></section>
+</div>
+<section class="panel finance-panel finance-block">
+  <h2>Trial Balance</h2>
+  <p class="muted">Cash and bank activity recorded in the ledger.</p>
+  <div class="table-scroll"><table aria-label="Cash-basis trial balance">
+    <thead><tr><th scope="col">Account</th><th scope="col">Debit (PKR)</th><th scope="col">Credit (PKR)</th></tr></thead>
+    <tbody>{% for label, debit, credit in trial %}<tr><th scope="row">{{ label }}</th><td>{{ debit }}</td><td>{{ credit }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><th scope="row">Total</th><td>{{ trial_debits }}</td><td>{{ trial_credits }}</td></tr></tfoot>
+  </table></div>
+</section>
+<section class="panel finance-panel finance-block">
+  <h2>Ledger transactions</h2>
+  <form class="finance-tools" method="get">{% include "finance/filter_fields.html" %}</form>
+  <div class="table-scroll"><table aria-label="Ledger transactions">
+    <thead><tr><th scope="col">Date</th><th scope="col">Transaction</th><th scope="col">Mode</th><th scope="col">In (PKR)</th><th scope="col">Out (PKR)</th><th scope="col">Recorded by</th></tr></thead>
+    <tbody>{% for entry in page %}
+      <tr><td>{{ entry.txn_date|date:"d M Y" }}</td><th scope="row">{{ entry.description }}
+        <small class="subline">{{ entry.source_type }}{% if entry.is_reversal %} · Reversal{% endif %}</small></th>
+        <td>{{ entry.mode }}{% if entry.bank_account %}<small class="subline">{{ entry.bank_account.bank_name }}</small>{% endif %}</td>
+        <td>{% if entry.direction == 'In' %}{{ entry.amount }}{% else %}—{% endif %}</td>
+        <td>{% if entry.direction == 'Out' %}{{ entry.amount }}{% else %}—{% endif %}</td><td>{{ entry.created_by.username }}</td></tr>
+    {% empty %}<tr><td class="empty-state" colspan="6">No ledger transactions match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

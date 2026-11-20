@@ -1,0 +1,25 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+<section class="panel exam-panel">
+  <h2>{{ exam.name|default:"Finalized results" }}</h2>
+  <div class="data-table-toolbar">
+  {% if page.object_list %}{% include "school/table_search.html" with table_id="exam-results-table" %}{% endif %}
+  <form class="exam-tools" method="get">
+    {% include "exams/filters.html" with form=filters %}
+    <button class="button" type="submit">Filter</button>
+  </form>
+    {% if page.object_list %}{% include "school/table_exports.html" with table_id="exam-results-table" %}{% endif %}
+  </div>
+  <div class="table-scroll"><table id="exam-results-table" aria-label="Exam results">
+    <thead><tr><th scope="col">Student</th><th scope="col">Class / section</th><th scope="col">Marks</th><th scope="col">Percentage</th><th scope="col">Grade</th><th scope="col">Class rank</th><th scope="col">Section rank</th><th scope="col">Result</th></tr></thead>
+    <tbody>{% for result in page %}<tr>
+      <th scope="row"><a class="exam-link" href="{% url 'exams:result_detail' result.pk %}">{{ result.enrollment.student.full_name }}</a><small class="subline">{{ result.enrollment.student.registration_no }}</small></th>
+      <td>{{ result.enrollment.school_class }} / {{ result.enrollment.section.section_name }}</td>
+      <td>{{ result.total_obtained }} / {{ result.total_max }}</td><td>{{ result.percentage }}%</td><td>{{ result.grade }}</td>
+      <td>{{ result.class_rank }}</td><td>{{ result.section_rank }}</td><td>{% include "exams/status.html" with status=result.result_status %}</td>
+    </tr>{% empty %}<tr><td colspan="8" class="empty-state">No finalized results match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

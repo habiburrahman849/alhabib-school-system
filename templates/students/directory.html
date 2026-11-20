@@ -1,38 +1,57 @@
 {% extends "students/base.html" %}
+{% load portal_ui %}
 {% block content %}
 <div class="page-heading split">
   <div><h1>Admissions &amp; Directory</h1><p>{% if display_year %}Showing placements for {{ display_year.year_name }}{% else %}Showing the latest matching placements{% endif %}</p></div>
-  {% if is_school_admin %}<a class="button button-primary" href="{% url 'students:admit' %}">{% include "school/icon.html" with name="plus" %} New admission</a>{% endif %}
+  {% if is_school_admin %}<a class="button button-primary" href="{% url 'students:admit' %}">{% include "school/icon.html" with name="plus" %} Admit Student</a>{% endif %}
 </div>
 {% include "school/tabs.html" with items=module_tabs label="Students" %}
-{% if is_school_admin %}
-  <nav class="directory-pills" aria-label="Directory views">
-    <a class="button button-small{% if not drafts %} button-primary{% endif %}" href="{% url 'students:directory' %}"{% if not drafts %} aria-current="page"{% endif %}>Students</a>
-    <a class="button button-small{% if drafts %} button-primary{% endif %}" href="{% url 'students:directory' %}?status=Draft"{% if drafts %} aria-current="page"{% endif %}>Drafts</a>
-  </nav>
-{% endif %}
+{% student_directory_counts request.user as counts %}
+{% with selected=filters.cleaned_data.status %}
+<nav class="directory-pills" aria-label="Directory views" data-layout-group="student-status">
+  {% url 'students:directory' as directory %}
+  <a class="status-counter" href="{{ directory }}" data-layout-id="active-tab-pill"{% if not selected %} aria-current="page"{% endif %}>Students <strong>{{ counts.all|default:0 }}</strong></a>
+  <a class="status-counter" href="{{ directory }}?status=Active" data-layout-id="active-tab-pill"{% if selected == 'Active' %} aria-current="page"{% endif %}>Active <strong>{{ counts.Active|default:0 }}</strong></a>
+  {% if is_school_admin %}<a class="status-counter" href="{{ directory }}?status=Draft" data-layout-id="active-tab-pill"{% if drafts %} aria-current="page"{% endif %}>Drafts <strong>{{ counts.Draft|default:0 }}</strong></a>{% endif %}
+  <a class="status-counter" href="{{ directory }}?status=Left" data-layout-id="active-tab-pill"{% if selected == 'Left' %} aria-current="page"{% endif %}>Left <strong>{{ counts.Left|default:0 }}</strong></a>
+  <a class="status-counter" href="{{ directory }}?status=Migrated" data-layout-id="active-tab-pill"{% if selected == 'Migrated' %} aria-current="page"{% endif %}>Migrated <strong>{{ counts.Migrated|default:0 }}</strong></a>
+  <a class="status-counter" href="{{ directory }}?status=Alumni" data-layout-id="active-tab-pill"{% if selected == 'Alumni' %} aria-current="page"{% endif %}>Alumni <strong>{{ counts.Alumni|default:0 }}</strong></a>
+</nav>
+{% endwith %}
 <div class="panel">
-  {% include "students/filters.html" %}
+  <div class="data-table-toolbar">
+    {% include "students/filters.html" %}
+    {% if is_school_admin and page.object_list %}{% include "school/table_exports.html" with table_id="student-directory-table" %}{% endif %}
+  </div>
   <div class="table-scroll">
-    <table aria-label="Student directory">
-      <thead><tr><th scope="col">Student</th><th scope="col">Registration no.</th><th scope="col">Father’s name</th><th scope="col">Class / section</th><th scope="col">Roll no.</th><th scope="col">Guardian phone</th><th scope="col">Status</th></tr></thead>
+    <table id="student-directory-table" aria-label="Student directory">
+      <thead><tr><th scope="col">Student</th><th scope="col">Registration no.</th><th scope="col">Father’s name</th><th scope="col">Class / section</th><th scope="col">Roll no.</th><th scope="col">Guardian phone</th><th scope="col">Status</th><th class="actions-column" scope="col">Actions</th></tr></thead>
       <tbody>
         {% for student in page %}
           <tr>
             <th scope="row">
-              {% if drafts %}<a class="student-name record-link" href="{% url 'students:edit_draft' student.pk %}">{{ student.full_name|default:"Untitled draft" }}</a>
-              {% else %}<a class="student-name record-link" href="{% url 'students:profile' student.pk %}">{% include "students/photo.html" %}<span>{{ student.full_name }}</span></a>{% endif %}
+              {% if drafts %}<a class="list-person record-link" href="{% url 'students:edit_draft' student.pk %}"><span class="list-avatar" data-status="Draft" aria-hidden="true">{{ student.full_name|initials }}</span><span>{{ student.full_name|default:"Untitled draft" }}</span></a>
+              {% else %}<a class="student-name list-person list-status-avatar record-link" data-status="{{ student.status }}" data-quick-search-result="{{ student.full_name }}" href="{% url 'students:profile' student.pk %}">{% include "students/photo.html" %}<span>{{ student.full_name }}</span></a>{% endif %}
             </th>
-            <td>{{ student.registration_no }}</td><td>{{ student.father_name }}</td>
+            <td class="table-id">{{ student.registration_no }}</td><td>{{ student.father_name }}</td>
             {% with placement=student.visible_enrollments.0 %}
               <td>{% if placement %}{{ placement.school_class }} / {{ placement.section.section_name }}
                   {% if not display_year %}<small class="subline">{{ placement.academic_year.year_name }}</small>{% endif %}
                 {% else %}—{% endif %}</td>
-              <td>{{ placement.roll_no|default:"—" }}</td>
+              <td class="table-id">{{ placement.roll_no|default:"—" }}</td>
             {% endwith %}
             <td>{{ student.guardian.phone }}</td><td>{% include "students/status.html" %}</td>
+            <td class="actions-column"><div class="row-actions">
+              {% if drafts %}
+                {% url 'students:edit_draft' student.pk as edit %}{% include "school/row_action.html" with href=edit label="Resume draft" action="edit" icon="pencil" %}
+              {% else %}
+                {% url 'students:profile' student.pk as view %}{% include "school/row_action.html" with href=view label="View student" action="view" icon="eye" %}
+                {% if is_school_admin %}{% url 'students:edit_student' student.pk as edit %}{% include "school/row_action.html" with href=edit label="Edit student" action="edit" icon="pencil" %}{% endif %}
+                {% url 'students:print_profile' student.pk as print %}{% include "school/row_action.html" with href=print label="Print student profile" action="print" icon="printer" %}
+              {% endif %}
+            </div></td>
           </tr>
-        {% empty %}<tr><td class="empty-state" colspan="7">No students match these filters.</td></tr>{% endfor %}
+        {% empty %}<tr><td class="empty-state" colspan="8">No students match these filters.</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>

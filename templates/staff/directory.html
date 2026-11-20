@@ -1,32 +1,51 @@
 {% extends "staff/base.html" %}
+{% load portal_ui %}
 {% block content %}
 <div class="page-heading split"><h1>{{ page_title }}</h1>
   <a class="button button-primary" href="{% url 'staff:add' %}">{% include "school/icon.html" with name="plus" %} Add staff</a>
 </div>
 {% include "school/tabs.html" with items=phase3_tabs label="Staff and attendance" %}
-<nav class="phase3-actions staff-directory-views" aria-label="Staff directory views">
-  <a class="button button-small{% if not draft_view %} button-primary{% endif %}" href="{% url 'staff:directory' %}"{% if not draft_view %} aria-current="page"{% endif %}>Staff</a>
-  <a class="button button-small{% if draft_view %} button-primary{% endif %}" href="{% url 'staff:directory' %}?state=Draft"{% if draft_view %} aria-current="page"{% endif %}>Drafts</a>
+{% staff_directory_counts request.user as counts %}
+{% with selected=filters.cleaned_data.state %}
+<nav class="phase3-actions staff-directory-views" aria-label="Staff directory views" data-layout-group="staff-status">
+  {% url 'staff:directory' as directory %}
+  <a class="status-counter" href="{{ directory }}" data-layout-id="active-tab-pill"{% if not selected %} aria-current="page"{% endif %}>Staff <strong>{{ counts.all|default:0 }}</strong></a>
+  <a class="status-counter" href="{{ directory }}?state=Active" data-layout-id="active-tab-pill"{% if selected == 'Active' %} aria-current="page"{% endif %}>Active <strong>{{ counts.Active|default:0 }}</strong></a>
+  <a class="status-counter" href="{{ directory }}?state=Draft" data-layout-id="active-tab-pill"{% if draft_view %} aria-current="page"{% endif %}>Drafts <strong>{{ counts.Draft|default:0 }}</strong></a>
+  <a class="status-counter" href="{{ directory }}?state=Inactive" data-layout-id="active-tab-pill"{% if selected == 'Inactive' %} aria-current="page"{% endif %}>Inactive <strong>{{ counts.Inactive|default:0 }}</strong></a>
 </nav>
+{% endwith %}
 <div class="panel">
+  <div class="data-table-toolbar">
   <form class="table-tools phase3-filters" method="get">
     {% for field in filters %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
     <button class="button" type="submit">Filter</button>
   </form>
+    {% if page.object_list %}{% include "school/table_exports.html" with table_id="staff-directory-table" %}{% endif %}
+  </div>
   <div class="table-scroll">
-    <table aria-label="Staff directory">
-      <thead><tr><th scope="col">Name</th><th scope="col">Staff code</th><th scope="col">Staff type</th><th scope="col">CNIC</th><th scope="col">Phone</th><th scope="col">Status</th></tr></thead>
+    <table id="staff-directory-table" aria-label="Staff directory">
+      <thead><tr><th scope="col">Name</th><th scope="col">Staff code</th><th scope="col">Staff type</th><th scope="col">CNIC</th><th scope="col">Phone</th><th scope="col">Status</th><th class="actions-column" scope="col">Actions</th></tr></thead>
       <tbody>{% for staff in page %}
         <tr><th scope="row">
-          {% if draft_view %}<a class="phase3-record-link" href="{% url 'staff:edit_draft' staff.pk %}">{{ staff.full_name|default:"Unnamed draft" }}</a>
-          {% else %}<a class="phase3-record-link" href="{% url 'staff:profile' staff.pk %}">{{ staff.full_name }}</a>{% endif %}
+          {% if draft_view %}<a class="phase3-record-link list-person" href="{% url 'staff:edit_draft' staff.pk %}"><span class="list-avatar" data-status="Draft" aria-hidden="true">{{ staff.full_name|initials }}</span><span>{{ staff.full_name|default:"Unnamed draft" }}</span></a>
+          {% else %}<a class="phase3-record-link list-person" href="{% url 'staff:profile' staff.pk %}" data-quick-search-result="{{ staff.full_name }}"><span class="list-avatar" data-status="{{ staff.status }}" aria-hidden="true">{{ staff.full_name|initials }}</span><span>{{ staff.full_name }}</span></a>{% endif %}
         </th>
-          <td>{{ staff.staff_code }}</td>
-          <td>{{ staff.get_staff_type_display|default:"—" }}</td><td>{{ staff.cnic|default:"—" }}</td><td>{{ staff.phone|default:"—" }}</td>
+          <td class="table-id">{{ staff.staff_code }}</td>
+          <td>{{ staff.get_staff_type_display|default:"—" }}</td><td class="table-id">{{ staff.cnic|default:"—" }}</td><td>{{ staff.phone|default:"—" }}</td>
           <td>{% if draft_view %}<span class="badge">{% if staff.status == 'Draft' %}Draft{% else %}Draft changes{% endif %}</span>
             {% else %}<span class="badge{% if staff.is_active %} badge-success{% endif %}">{{ staff.get_status_display }}</span>{% endif %}</td>
+          <td class="actions-column"><div class="row-actions">
+            {% if draft_view %}
+              {% url 'staff:edit_draft' staff.pk as edit %}{% include "school/row_action.html" with href=edit label="Resume staff draft" action="edit" icon="pencil" %}
+            {% else %}
+              {% url 'staff:profile' staff.pk as view %}{% include "school/row_action.html" with href=view label="View staff profile" action="view" icon="eye" %}
+              {% url 'staff:edit' staff.pk as edit %}{% include "school/row_action.html" with href=edit label="Edit staff" action="edit" icon="pencil" %}
+              {% url 'staff:print' staff.pk as print %}{% include "school/row_action.html" with href=print label="Print staff profile" action="print" icon="printer" %}
+            {% endif %}
+          </div></td>
         </tr>
-      {% empty %}<tr><td colspan="6" class="empty-state">No staff match these filters.</td></tr>{% endfor %}</tbody>
+      {% empty %}<tr><td colspan="7" class="empty-state">No staff match these filters.</td></tr>{% endfor %}</tbody>
     </table>
   </div>
   {% include "school/pagination.html" %}

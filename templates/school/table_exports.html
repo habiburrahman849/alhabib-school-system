@@ -1,0 +1,14 @@
+<div class="export-actions" data-table-exports="{{ table_id }}" aria-label="Export this page" hidden>
+  <button class="button button-small export-pill" data-export-format="excel" data-tone="green" type="button" title="Export this page to Excel">
+    {% include "school/ui_icon.html" with name="sheet" %} Excel
+  </button>
+  <button class="button button-small export-pill" data-export-format="csv" data-tone="amber" type="button" title="Export this page to CSV">
+    {% include "school/ui_icon.html" with name="download" %} CSV
+  </button>
+  <button class="button button-small export-pill" data-export-format="pdf" data-tone="coral" type="button" title="Save this page as PDF in the print dialog">
+    {% include "school/ui_icon.html" with name="file" %} PDF
+  </button>
+  <button class="button button-small export-pill" data-export-format="print" data-tone="blue" type="button" title="Print this page">
+    {% include "school/ui_icon.html" with name="printer" %} Print
+  </button>
+</div>

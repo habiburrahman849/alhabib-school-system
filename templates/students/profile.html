@@ -9,6 +9,8 @@
   <div class="profile-actions">
     <a class="button" href="{% url 'students:print_profile' student.pk %}?print=1">{% include "school/icon.html" with name="file" %} Print / Save PDF</a>
     {% if is_school_admin %}<a class="button" href="{% url 'students:admission_print' student.pk %}?print=1">Print Admission Form</a>{% endif %}
+    {% if is_school_admin %}<a class="button" href="{% url 'fees:student' student.pk %}">Fee account</a>{% endif %}
+    {% if is_school_admin %}<a class="button" href="{% url 'documents:issue' student.pk %}">Issue document</a>{% endif %}
     <a class="button" href="{% url 'students:word_profile' student.pk %}">Export to Word (.docx)</a>
     {% if is_school_admin %}<a class="button button-primary" href="{% url 'students:edit_student' student.pk %}">Edit student</a>{% endif %}
   </div>
@@ -32,8 +34,14 @@
     <section class="panel record-panel">
       <h2>Progress, Rank &amp; Promotion</h2>
       <dl class="record-details">
-        <div><dt>Class rank</dt><dd>Awaiting exam results</dd></div>
-        <div><dt>Exam marks summary</dt><dd>No marks recorded</dd></div>
+        <div><dt>Class rank</dt><dd>{% if latest_exam_result %}{{ latest_exam_result.class_rank }}{% else %}Awaiting exam results{% endif %}</dd></div>
+        <div><dt>Exam marks summary</dt><dd>
+          {% if latest_exam_result %}
+            {% if is_school_admin %}<a class="record-link" href="{% url 'exams:result_detail' latest_exam_result.pk %}">{{ latest_exam_result.exam.name }}</a>
+            {% else %}{{ latest_exam_result.exam.name }}{% endif %}
+            · {{ latest_exam_result.total_obtained }} / {{ latest_exam_result.total_max }} · {{ latest_exam_result.percentage }}% · {{ latest_exam_result.result_status }}
+          {% else %}No marks recorded{% endif %}
+        </dd></div>
         <div><dt>Promotion status</dt><dd>{{ placement.get_result_display|default:"No current enrollment" }}</dd></div>
       </dl>
     </section>
@@ -49,6 +57,8 @@
         <div class="exit-entry"><strong>{{ exit.get_exit_type_display }}</strong> · {{ exit.exit_date|date:"d M Y" }}
           {% if is_school_admin %}
             <p>{{ exit.reason|linebreaksbr }}</p>{% if exit.new_school %}<p>New school · {{ exit.new_school }}</p>{% endif %}
+            {% if exit.transfer_cert_log_id %}<a class="back-link" href="{% url 'documents:print' exit.transfer_cert_log_id %}">Transfer Certificate</a>
+            {% else %}<a class="back-link" href="{% url 'documents:issue' student.pk %}?document_type=Transfer&amp;exit={{ exit.pk }}">Issue Transfer Certificate</a>{% endif %}
           {% endif %}
         </div>
       {% empty %}<p class="muted">No exits recorded.</p>{% endfor %}

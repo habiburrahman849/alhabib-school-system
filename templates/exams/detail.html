@@ -1,0 +1,33 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+<section class="panel exam-panel">
+  <div class="exam-title">
+    <div><h2>{{ exam.get_exam_type_display }} schedule</h2>
+      <p class="muted">{{ exam.academic_year.year_name }} · {{ exam.start_date|date:"d M Y" }} – {{ exam.end_date|date:"d M Y" }}</p>
+    </div>
+    <div class="exam-actions">
+      {% if exam.is_locked %}
+        {% include "exams/status.html" with status="Finalized" %}
+        <a class="button" href="{% url 'exams:results' %}?exam={{ exam.pk }}">View results</a>
+      {% else %}
+        <a class="button" href="{% url 'exams:edit_exam' exam.pk %}">Edit exam</a>
+        <a class="button" href="{% url 'exams:add_subject' exam.pk %}">Schedule subject</a>
+        {% if schedules %}<a class="button exam-green" href="{% url 'exams:finalize' exam.pk %}">Finalize Exam</a>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="table-scroll"><table aria-label="Scheduled exam subjects">
+    <thead><tr><th scope="col">Class</th><th scope="col">Subject</th><th scope="col">Exam date</th><th scope="col">Total</th><th scope="col">Pass mark</th><th scope="col">Marks by section</th>{% if not exam.is_locked %}<th scope="col">Action</th>{% endif %}</tr></thead>
+    <tbody>{% for schedule, sections in schedules %}<tr>
+      <td>{{ schedule.school_class }}</td><th scope="row">{{ schedule.subject }}</th>
+      <td>{{ schedule.exam_date|date:"d M Y" }}</td><td>{{ schedule.total_marks }}</td><td>{{ schedule.pass_marks }}</td>
+      <td><div class="exam-actions">
+        {% for section in sections %}<a class="button button-small" href="{% url 'exams:marks' schedule.pk section.pk %}">Section {{ section.section_name }}</a>
+        {% empty %}<span class="muted">No sections</span>{% endfor %}
+      </div></td>
+      {% if not exam.is_locked %}<td><a class="button button-small" href="{% url 'exams:edit_subject' exam.pk schedule.pk %}">Edit</a></td>{% endif %}
+    </tr>{% empty %}<tr><td colspan="7" class="empty-state">No subjects scheduled for this exam.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

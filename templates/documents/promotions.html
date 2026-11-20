@@ -1,0 +1,54 @@
+{% extends "documents/base.html" %}
+{% block content %}
+{% include "documents/heading.html" %}
+<section class="panel doc-panel">
+  <h2>Review class decisions</h2>
+  <form class="doc-tools" method="get">{% include "documents/filters.html" with filter_label="Show Suggestions" %}</form>
+  {% if exam %}
+    {% if next_academic_year %}<p class="muted">Destination year · {{ next_academic_year.year_name }}</p>
+    {% else %}<p class="notice">Create the next academic year in Academics before approving decisions.</p>{% endif %}
+    <div class="table-scroll"><table aria-label="Promotion suggestions">
+      <thead><tr><th scope="col">Student</th><th scope="col">Current placement</th><th scope="col">Final result</th>
+        <th scope="col">Suggested decision</th><th scope="col">Destination</th><th scope="col">Action</th></tr></thead>
+      <tbody>{% for entry, result, decision, destination, section, approved in candidates %}<tr>
+        <th scope="row"><a class="doc-link" href="{% url 'students:profile' entry.student_id %}">{{ entry.student.full_name }}</a>
+          <small class="subline">{{ entry.student.registration_no }}</small></th>
+        <td>{{ entry.school_class }} / {{ entry.section.section_name }}<small class="subline">Roll {{ entry.roll_no }}</small></td>
+        <td>{% if result %}{{ result.percentage }}% · {{ result.result_status }}{% else %}Awaiting marks{% endif %}</td>
+        <td><span class="badge{% if decision == 'Promoted' %} badge-success{% endif %}">{{ decision }}</span></td>
+        <td>{% if approved.to_enrollment %}{{ approved.to_enrollment.school_class }} / {{ approved.to_enrollment.section.section_name }}
+          <small class="subline">Roll {{ approved.to_enrollment.roll_no }}</small>
+          {% elif destination and section %}{{ destination }} / {{ section.section_name }}{% else %}Choose placement{% endif %}</td>
+        <td>
+          {% if approved %}<span class="badge badge-success">Approved · {{ approved.decision }}</span>
+          {% elif next_academic_year %}<div class="doc-actions">
+            {% if destination and section and destination.is_active and section.is_active %}
+              <form method="post" action="{% url 'documents:approve' entry.pk %}">
+                {% csrf_token %}<input type="hidden" name="exam" value="{{ exam.pk }}">
+                <input type="hidden" name="decision" value="{{ decision }}"><input type="hidden" name="to_class" value="{{ destination.pk }}">
+                <input type="hidden" name="to_section" value="{{ section.pk }}">
+                <button class="button button-small doc-green" type="submit" aria-label="Approve suggested decision for {{ entry.student.full_name }}">Approve</button>
+              </form>
+            {% endif %}
+            <a class="button button-small" href="{% url 'documents:approve' entry.pk %}?exam={{ exam.pk }}">Review</a>
+          </div>{% endif %}
+        </td>
+      </tr>{% empty %}<tr><td colspan="6" class="empty-state">No eligible students in this class and year.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% include "school/pagination.html" %}
+  {% endif %}
+</section>
+<section class="panel doc-panel doc-block">
+  <h2>Recent approvals</h2>
+  <div class="table-scroll"><table aria-label="Recent promotion decisions">
+    <thead><tr><th scope="col">Student</th><th scope="col">From</th><th scope="col">Decision</th><th scope="col">Destination</th><th scope="col">Approved by</th></tr></thead>
+    <tbody>{% for promotion in recent %}<tr>
+      <th scope="row"><a class="doc-link" href="{% url 'students:profile' promotion.student_id %}">{{ promotion.student.full_name }}</a></th>
+      <td>{{ promotion.from_enrollment.school_class }} · {{ promotion.from_enrollment.academic_year.year_name }}</td><td>{{ promotion.decision }}</td>
+      <td>{% if promotion.to_enrollment %}{{ promotion.to_enrollment.school_class }} / {{ promotion.to_enrollment.section.section_name }} · {{ promotion.to_enrollment.academic_year.year_name }}
+        <small class="subline">Roll {{ promotion.to_enrollment.roll_no }}</small>{% else %}—{% endif %}</td>
+      <td>{{ promotion.approved_by.username }}<small class="subline">{{ promotion.approved_at|date:"d M Y" }}</small></td>
+    </tr>{% empty %}<tr><td colspan="5" class="empty-state">No promotion decisions recorded.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

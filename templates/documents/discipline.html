@@ -1,0 +1,27 @@
+{% extends "documents/base.html" %}
+{% load portal_ui %}
+{% block content %}
+{% include "documents/heading.html" %}
+<section class="panel doc-panel">
+  <div class="doc-title"><h2>Discipline cases</h2><a class="button doc-green" href="{% url 'documents:propose' %}">Add Discipline Case</a></div>
+  {% discipline_status_counters request.user as counters %}
+  {% url 'documents:discipline' as path %}
+  {% include "school/status_counters.html" with counters=counters title="Case statuses" layout_group="case-status" base=path selected=filters.cleaned_data.status %}
+  <div class="data-table-toolbar">
+    <form class="doc-tools" method="get">{% include "documents/filters.html" %}</form>
+    {% if page.object_list %}{% include "school/table_exports.html" with table_id="discipline-table" %}{% endif %}
+  </div>
+  <div class="table-scroll"><table id="discipline-table" aria-label="Discipline cases">
+    <thead><tr><th scope="col">Student</th><th scope="col">Class / Section</th><th scope="col">Date</th><th scope="col">Reported by</th><th scope="col">Status</th><th scope="col">Fine</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for case in page %}<tr>
+      <th scope="row"><a class="doc-link" href="{% url 'documents:case' case.pk %}">{{ case.enrollment.student.full_name }}</a></th>
+      <td>{{ case.enrollment.school_class }} / {{ case.enrollment.section.section_name }}</td>
+      <td>{{ case.case_date|date:"d M Y" }}</td><td>{{ case.reported_by.username }}</td>
+      <td><span class="badge{% if case.status == 'Rejected' %} badge-danger{% elif case.status == 'Verified' or case.status == 'Resolved' %} badge-success{% endif %}">{{ case.status }}</span></td>
+      <td>PKR {{ case.fine_amount }}{% if case.fine_invoice_id %}<a class="doc-link subline" href="{% url 'fees:invoice' case.fine_invoice_id %}">Fine invoice</a>{% endif %}</td>
+      <td><a class="button button-small" href="{% url 'documents:case' case.pk %}">{% if case.status == 'Proposed' %}Review{% else %}View{% endif %}</a></td>
+    </tr>{% empty %}<tr><td colspan="7" class="empty-state">No discipline cases match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

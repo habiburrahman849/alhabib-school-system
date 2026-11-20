@@ -1,0 +1,33 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<div class="finance-split">
+  <section class="panel finance-panel">
+    <h2>Find a student</h2>
+    <div class="data-table-toolbar">
+    <form class="finance-tools" method="get">
+      <div class="field">{{ search.q.label_tag }}{{ search.q }}{{ search.q.errors }}</div>
+      <button class="button button-primary" type="submit">Search</button>
+    </form>
+      {% if page.object_list %}{% include "school/table_exports.html" with table_id="fee-students-table" %}{% endif %}
+    </div>
+    <div class="table-scroll"><table id="fee-students-table" aria-label="Students">
+      <thead><tr><th scope="col">Student</th><th scope="col">Registration no.</th><th scope="col">Guardian</th><th scope="col">Action</th></tr></thead>
+      <tbody>{% for student in page %}
+        <tr><th scope="row">{{ student.full_name }}</th><td>{{ student.registration_no }}</td>
+          <td>{{ student.guardian.full_name|default:"—" }}</td><td><a class="button button-small" href="{% url 'fees:student' student.pk %}">Open account</a></td></tr>
+      {% empty %}<tr><td colspan="4" class="empty-state">No students match this search.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% include "school/pagination.html" %}
+  </section>
+  <section class="panel finance-panel">
+    <div class="finance-title"><h2>Recent receipts</h2><a class="button button-small" href="{% url 'fees:receipts' %}">All receipts</a></div>
+    <ul class="finance-recent">
+      {% for receipt in recent_receipts %}
+        <li><a href="{% url 'fees:receipt' receipt.pk %}">{{ receipt.receipt_no }}</a><span>PKR {{ receipt.total_amount }}</span>
+            <small>{{ receipt.student.full_name }} · {{ receipt.receipt_date|date:"d M Y" }}{% if receipt.is_cancelled %} · Cancelled{% endif %}</small></li>
+      {% empty %}<li>No receipts yet.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

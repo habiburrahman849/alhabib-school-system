@@ -332,13 +332,17 @@ class GuardianInteractionForm(forms.ModelForm):
 class StudentExitForm(forms.ModelForm):
     class Meta:
         model = StudentExit
-        fields = ('exit_date', 'exit_type', 'reason', 'new_school')
+        fields = ('exit_date', 'exit_type', 'reason', 'new_school', 'transfer_cert_log')
         widgets = {'exit_date': date_input(), 'reason': forms.Textarea(attrs={'rows': 3})}
+        labels = {'transfer_cert_log': 'Existing Transfer Certificate'}
 
     def __init__(self, student, *args, **kwargs):
+        from documents.selectors import transfers_for
+
         super().__init__(*args, **kwargs)
         self.student = student
         self.fields['exit_date'].initial = timezone.localdate
+        self.fields['transfer_cert_log'].queryset = transfers_for(student)
 
     def clean_exit_date(self):
         value = self.cleaned_data['exit_date']

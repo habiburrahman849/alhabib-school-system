@@ -12,6 +12,6 @@
   {% if pick %}<div class="form-lead">{% include "students/fields.html" with form=pick %}</div>{% endif %}
   <div class="{% if upload or placement_form %}form-grid{% endif %}">{% include "students/fields.html" %}</div>
   {% if placement_form %}<p class="help-text" data-roll-summary aria-live="polite"></p>{% endif %}
-  <div class="form-actions"><button class="button button-primary" type="submit">Save changes</button><a class="button" href="{{ back_url }}">Cancel</a></div>
+  <div class="form-actions"><button class="button button-primary" type="submit">Save changes</button><a class="button button-cancel" href="{{ back_url }}">Cancel</a></div>
 </form>
 {% endblock %}

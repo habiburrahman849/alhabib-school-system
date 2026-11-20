@@ -1,0 +1,9 @@
+<div class="table-scroll"><table aria-label="Itemized receipt">
+  <thead><tr><th scope="col">#</th><th scope="col">Fee head</th><th scope="col">Invoice month</th><th scope="col">Amount paid (PKR)</th></tr></thead>
+  <tbody>{% for item in items %}
+    <tr><td>{{ forloop.counter }}</td><th scope="row">{{ item.student_fee.fee_head.name }}</th>
+      <td>{{ item.student_fee.month_year|date:"F Y" }}</td><td>{{ item.amount_paid }}</td></tr>
+  {% endfor %}</tbody>
+  <tfoot><tr><th scope="row" colspan="3">Total received</th><td>{{ receipt.total_amount }}</td></tr>
+    <tr><th scope="row" colspan="3">Remaining balance at payment</th><td>{{ receipt.remaining_balance }}</td></tr></tfoot>
+</table></div>

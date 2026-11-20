@@ -1,0 +1,47 @@
+.doc-panel { padding: 16px; min-width: 0; }
+.doc-panel > h2 { margin-bottom: 7px; }
+.doc-block { margin-top: 14px; }
+.doc-title, .doc-actions, .doc-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.doc-title { justify-content: space-between; margin-bottom: 12px; }
+.doc-tools { align-items: end; margin-block: 8px 12px; }
+.doc-tools .field { margin: 0; min-width: 0; max-width: 100%; }
+.doc-tools input[type=search] { min-width: min(210px, 100%); }
+.doc-tools > .errorlist { flex-basis: 100%; }
+.doc-description { margin-bottom: 10px; }
+.doc-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.doc-dues { display: grid; gap: 4px; }
+.doc-dues span, .doc-details dt, .doc-issue-line { color: var(--muted); font-size: .85rem; }
+.doc-dues strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.doc-fees { padding: 0; margin: 0 0 10px; }
+.doc-fees div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding-block: 7px; border-bottom: 1px solid var(--line); }
+.doc-fees dd, .doc-details dd { margin: 0; font-weight: 650; }
+.doc-override { border: 1px solid #fecaca; border-radius: var(--small-radius); margin: 0; padding: 10px; min-width: 0; }
+.doc-override legend { color: #991b1b; font-weight: 650; padding-inline: 4px; }
+.doc-override .field { margin-top: 8px; }
+.doc-override input[type=file] { max-width: 100%; }
+.doc-green { background: #166534; color: #fff; border-color: #166534; }
+.doc-green:hover { background: #14532d; color: #fff; border-color: #14532d; }
+.doc-link { text-decoration: underline; text-underline-offset: 3px; }
+.doc-print { max-width: 820px; margin: 24px auto; padding-inline: 12px; }
+.doc-print-controls { margin-bottom: 10px; }
+.doc-sheet { padding: 22px; }
+.doc-letterhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; padding-bottom: 12px; }
+.doc-letterhead h1 { margin-top: 4px; }
+.doc-passport { width: 35mm; height: 45mm; display: grid; place-items: center; border: 1px solid var(--line); }
+.doc-passport img { width: 100%; height: 100%; object-fit: cover; }
+.doc-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin-block: 10px; overflow-wrap: anywhere; }
+.doc-certificate-text, .doc-remarks { margin-block: 12px; }
+.doc-stamp { margin-top: 20px; border: 1px solid #6b7280; min-height: 24mm; padding: 8px; break-inside: avoid; }
+@media (max-width: 720px) {
+  .doc-layout { grid-template-columns: minmax(0, 1fr); }
+  .doc-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@page { size: A4; margin: 14mm; }
+@media print {
+  .doc-print-controls { display: none; }
+  body { background: white; }
+  .doc-print { margin: 0; padding: 0; max-width: none; }
+  .doc-sheet { border: 0; padding: 0; box-shadow: none; font-size: 10pt; }
+  .doc-sheet table { min-width: 0; }
+  .doc-sheet tr, .doc-letterhead, .doc-details > div { break-inside: avoid; }
+}

@@ -44,6 +44,6 @@
     {% include "students/fields.html" with form=siblings_form %}
     <p class="help-text">Students with the same guardian are linked automatically.</p>
   </section>
-  <div class="form-actions"><button class="button button-primary" type="submit">Save changes</button><a class="button" href="{{ back_url }}">Cancel</a></div>
+  <div class="form-actions"><button class="button button-primary" type="submit">Save changes</button><a class="button button-cancel" href="{{ back_url }}">Cancel</a></div>
 </form>
 {% endblock %}

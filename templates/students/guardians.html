@@ -1,4 +1,5 @@
 {% extends "students/base.html" %}
+{% load portal_ui %}
 {% block content %}
 <div class="page-heading split">
   <div><h1>{{ page_title }}</h1><p>Find guardian records and review complaints, visits, and meetings.</p></div>
@@ -6,19 +7,25 @@
 </div>
 {% include "school/tabs.html" with items=module_tabs label="Students" %}
 <div class="panel">
+  <div class="data-table-toolbar">
   <form class="table-tools" method="get">
     <label class="search-field"><span class="sr-only">Search guardians</span>{% include "school/icon.html" with name="search" %}<input type="search" name="q" value="{{ query }}" placeholder="Search name, CNIC, or phone"></label>
     <button class="button" type="submit">Search</button>{% if query %}<a class="back-link" href="{% url 'students:guardians' %}">Clear</a>{% endif %}
   </form>
+    {% if page.object_list %}{% include "school/table_exports.html" with table_id="guardians-table" %}{% endif %}
+  </div>
   <div class="table-scroll">
-    <table aria-label="Guardians">
+    <table id="guardians-table" aria-label="Guardians">
       <thead><tr><th scope="col">Name</th><th scope="col">CNIC</th><th scope="col">Relation</th><th scope="col">Phone</th><th scope="col">WhatsApp</th><th scope="col" class="actions-column">Actions</th></tr></thead>
       <tbody>
         {% for guardian in page %}
           <tr>
-            <th scope="row"><a class="record-link" href="{% url 'students:guardian_profile' guardian.pk %}">{{ guardian.full_name }}</a></th>
-            <td>{{ guardian.cnic }}</td><td>{{ guardian.relation_label }}</td><td>{{ guardian.phone }}</td><td>{{ guardian.whatsapp|default:"—" }}</td>
-            <td><div class="row-actions"><a class="button button-small" href="{% url 'students:edit_guardian' guardian.pk %}">Edit</a></div></td>
+            <th scope="row"><a class="record-link list-person" href="{% url 'students:guardian_profile' guardian.pk %}" data-quick-search-result="{{ guardian.full_name }}"><span class="list-avatar" aria-hidden="true">{{ guardian.full_name|initials }}</span><span>{{ guardian.full_name }}</span></a></th>
+            <td class="table-id">{{ guardian.cnic }}</td><td>{{ guardian.relation_label }}</td><td>{{ guardian.phone }}</td><td>{{ guardian.whatsapp|default:"—" }}</td>
+            <td><div class="row-actions">
+              {% url 'students:guardian_profile' guardian.pk as view %}{% include "school/row_action.html" with href=view label="View guardian" action="view" icon="eye" %}
+              {% url 'students:edit_guardian' guardian.pk as edit %}{% include "school/row_action.html" with href=edit label="Edit guardian" action="edit" icon="pencil" %}
+            </div></td>
           </tr>
         {% empty %}<tr><td colspan="6" class="empty-state">No guardians match your search.</td></tr>{% endfor %}
       </tbody>

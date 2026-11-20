@@ -424,6 +424,9 @@ class StudentWorkflowTests(TestCase):
         self.assertEqual(draft.student.remarks, 'Saved remarks')
         self.assertTrue(draft.student.photo)
         self.assertEqual(draft.student.admission_fee_plan.total_admission_fee, Decimal('1750.55'))
+        from fees.services import student_dues
+
+        self.assertEqual(student_dues(draft.student_id), Decimal('1750.55'))
         for key, value in [('SchoolName', 'Test School'), ('Address', 'School Road'), ('Phone', '03123456789')]:
             SystemSettings.objects.update_or_create(setting_key=key, defaults={'setting_value': value})
         letterhead = self.client.get(reverse('students:admission_print', args=[draft.student_id]))

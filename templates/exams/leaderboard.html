@@ -1,0 +1,17 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+<section class="panel exam-panel">
+  <h2>Top 3 students · Week of {{ start|date:"d M Y" }}</h2>
+  <form class="exam-tools" method="get">{% include "exams/filters.html" with form=filters %}
+    <button class="button" type="submit">Filter</button>
+  </form>
+  <div class="table-scroll"><table aria-label="Weekly test leaderboard">
+    <thead><tr><th scope="col">Rank</th><th scope="col">Student</th><th scope="col">Registration no.</th><th scope="col">Weekly marks</th><th scope="col">Percentage</th></tr></thead>
+    <tbody>{% for entry in leaders %}<tr>
+      <td>{{ entry.rank }}</td><th scope="row">{{ entry.name }}</th><td>{{ entry.registration }}</td>
+      <td>{{ entry.obtained }} / {{ entry.maximum }}</td><td>{{ entry.percentage }}%</td>
+    </tr>{% empty %}<tr><td colspan="5" class="empty-state">No weekly test scores match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

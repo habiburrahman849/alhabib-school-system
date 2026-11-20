@@ -1,0 +1,9 @@
+<dl class="finance-receipt-identity">
+  <div><dt>Student</dt><dd>{{ receipt.student.full_name }}</dd></div>
+  <div><dt>Registration no.</dt><dd>{{ receipt.student.registration_no }}</dd></div>
+  <div><dt>Receipt date</dt><dd>{{ receipt.receipt_date|date:"d M Y" }}</dd></div>
+  <div><dt>Payment mode</dt><dd>{{ receipt.payment_mode }}{% if receipt.bank_account %} · {{ receipt.bank_account.bank_name }}{% endif %}</dd></div>
+  <div><dt>Received by</dt><dd>{{ receipt.received_by.get_full_name|default:receipt.received_by.username }}</dd></div>
+  {% if receipt.remarks %}<div><dt>Remarks</dt><dd>{{ receipt.remarks|linebreaksbr }}</dd></div>{% endif %}
+</dl>
+{% if receipt.is_cancelled %}<p class="notice error"><strong>Cancelled</strong> · {{ receipt.cancel_reason }}</p>{% endif %}

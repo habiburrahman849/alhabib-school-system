@@ -1,0 +1,39 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+{% if not teacher_only %}
+<section class="panel exam-panel exam-block">
+  <h2>Generate weekly tests</h2>
+  <p class="muted">Uses active teacher assignments in the current academic year.</p>
+  <div class="exam-actions exam-job-actions">
+    <form class="exam-tools" method="post">
+      {% csrf_token %}{% include "exams/filters.html" with form=generator %}
+      <button class="button exam-green" type="submit">Generate Weekly Tests</button>
+    </form>
+    <form method="post" action="{% url 'exams:mark_missed' %}">
+      {% csrf_token %}<button class="button" type="submit">Mark overdue tests as missed</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+<section class="panel exam-panel">
+  <h2>{% if teacher_only %}Your test assignments{% else %}Test assignments{% endif %}</h2>
+  <form class="exam-tools" method="get">
+    {% include "exams/filters.html" with form=filters %}<button class="button" type="submit">Filter</button>
+  </form>
+  <div class="table-scroll"><table aria-label="Weekly test assignments">
+    <thead><tr>
+      <th scope="col">Week of</th><th scope="col">Due</th>{% if not teacher_only %}<th scope="col">Teacher</th>{% endif %}
+      <th scope="col">Class / section</th><th scope="col">Subject</th><th scope="col">Status</th><th scope="col">Marks</th>
+    </tr></thead>
+    <tbody>{% for test in page %}<tr>
+      <td>{{ test.week_start|date:"d M Y" }}</td><td>{{ test.due_date|date:"d M Y" }}</td>
+      {% if not teacher_only %}<td>{{ test.staff.full_name }}</td>{% endif %}
+      <td>{{ test.school_class }} / {{ test.section.section_name }}</td><th scope="row">{{ test.subject }}</th>
+      <td>{% include "exams/status.html" with status=test.status %}</td>
+      <td>{% if test.mark_sheet_id and test.exam.is_active or test.mark_sheet_id and not teacher_only %}<a class="button button-small" href="{% url 'exams:marks' test.mark_sheet_id test.section_id %}">{% if test.exam.is_locked %}View marks{% else %}Enter marks{% endif %}</a>{% else %}—{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="{% if teacher_only %}6{% else %}7{% endif %}" class="empty-state">No weekly tests match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

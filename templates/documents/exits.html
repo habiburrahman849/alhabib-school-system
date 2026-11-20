@@ -1,0 +1,23 @@
+{% extends "documents/base.html" %}
+{% block content %}
+{% include "documents/heading.html" %}
+<section class="panel doc-panel">
+  <div class="doc-title"><h2>Student exits</h2><a class="button" href="{% url 'students:directory' %}">Find a Student</a></div>
+  <div class="data-table-toolbar">
+    <form class="doc-tools" method="get">{% include "documents/filters.html" %}</form>
+    {% if page.object_list %}{% include "school/table_exports.html" with table_id="exit-log-table" %}{% endif %}
+  </div>
+  <div class="table-scroll"><table id="exit-log-table" aria-label="Exit and migration history">
+    <thead><tr><th scope="col">Student</th><th scope="col">Exit date</th><th scope="col">Type</th><th scope="col">Details</th><th scope="col">Recorded by</th><th scope="col">Transfer certificate</th></tr></thead>
+    <tbody>{% for exit in page %}<tr>
+      <th scope="row"><a class="doc-link" href="{% url 'students:profile' exit.student_id %}">{{ exit.student.full_name }}</a><small class="subline">{{ exit.student.registration_no }}</small></th>
+      <td>{{ exit.exit_date|date:"d M Y" }}</td><td>{{ exit.get_exit_type_display }}</td>
+      <td>{{ exit.reason }}{% if exit.new_school %}<small class="subline">{{ exit.new_school }}</small>{% endif %}</td>
+      <td>{{ exit.recorded_by.username|default:"—" }}</td>
+      <td>{% if exit.transfer_cert_log_id %}<a class="button button-small" href="{% url 'documents:print' exit.transfer_cert_log_id %}">View certificate</a>
+        {% else %}<a class="button button-small" href="{% url 'documents:issue' exit.student_id %}?document_type=Transfer&amp;exit={{ exit.pk }}">Issue certificate</a>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="6" class="empty-state">No student exits match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

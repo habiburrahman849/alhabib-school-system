@@ -6,8 +6,8 @@
   {% if staff %}<p>{{ staff.staff_code }}</p>{% endif %}
 </div>
 <div class="admission-wizard">
-  <section class="panel wizard-progress" aria-label="Staff wizard progress">
-    <div class="wizard-progress-heading"><strong>Step {{ step }} of 5</strong><span>{{ progress }}% complete</span></div>
+  <section class="panel wizard-progress" aria-label="Staff wizard progress" data-progress-target="{{ progress }}">
+    <div class="wizard-progress-heading"><strong>Step {{ step }} of 5</strong><span data-progress-percent>{{ progress }}% complete</span></div>
     <progress value="{{ progress }}" max="100" aria-label="Completed steps">{{ progress }}%</progress>
     <ol>
       {% for number, title, link in steps %}
@@ -63,9 +63,9 @@
       {% endif %}
     </section>
     <div class="form-actions wizard-actions">
-      {% if step == 5 %}<button class="button wizard-green" name="action" value="finalize" type="submit">{% if existing_staff %}Save Staff Changes{% else %}Add Staff / Teacher{% endif %}</button>
-      {% else %}<button class="button wizard-green" name="action" value="next" type="submit">Next Step</button>{% endif %}
-      <button class="button wizard-secondary" name="action" value="save" type="submit">Save as Draft</button>
+      {% if step == 5 %}<button class="button wizard-green" name="action" value="finalize" type="submit" data-multi-state-badge="staff-submit">{% if existing_staff %}Save Staff Changes{% else %}Add Staff / Teacher{% endif %}</button>
+      {% else %}<button class="button wizard-green" name="action" value="next" type="submit" data-multi-state-badge="staff-next">Next Step</button>{% endif %}
+      <button class="button wizard-secondary" name="action" value="save" type="submit" data-multi-state-badge="staff-draft">Save as Draft</button>
       {% if back %}<a class="button wizard-secondary" href="{{ back }}">Back</a>{% endif %}
       <a class="button wizard-red" href="{% url 'staff:directory' %}">Cancel</a>
     </div>

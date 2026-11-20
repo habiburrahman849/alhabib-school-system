@@ -1,0 +1,21 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<section class="panel finance-panel">
+  <div class="finance-title"><h2>Recorded expenses</h2>
+    <div class="finance-actions"><a class="button" href="{% url 'finance:options' 'categories' %}">Manage categories</a>
+      <a class="button finance-green" href="{% url 'finance:add_expense' %}">Record Expense</a></div>
+  </div>
+  <div class="table-scroll"><table aria-label="Expenses">
+    <thead><tr><th scope="col">Date</th><th scope="col">Expense</th><th scope="col">Mode</th><th scope="col">Amount (PKR)</th><th scope="col">Voucher</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for item in page %}
+      <tr><td>{{ item.expense_date|date:"d M Y" }}</td><th scope="row">{{ item.category }}<small class="subline">{{ item.description }}</small></th>
+        <td>{{ item.payment_mode }}{% if item.bank_account %}<small class="subline">{{ item.bank_account.bank_name }}</small>{% endif %}</td>
+        <td>{{ item.amount }}</td><td>{{ item.voucher_no|default:"—" }}</td>
+        <td>{% if item.is_cancelled %}<span class="badge badge-danger">Cancelled</span><small class="subline">{{ item.cancel_reason }}</small>
+          {% else %}<a class="button button-small finance-danger" href="{% url 'finance:cancel_payment' 'expenses' item.pk %}">Cancel</a>{% endif %}</td></tr>
+    {% empty %}<tr><td class="empty-state" colspan="6">No expenses recorded.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

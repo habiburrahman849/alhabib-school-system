@@ -13,11 +13,11 @@
       <div class="phase3-actions phase3-clock-actions">
         <form action="{% url 'attendance:check_in' %}" method="post">{% csrf_token %}
           {% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
-          <button class="button clock-button" {% if today_attendance.check_in_time %}disabled{% endif %}>Check In</button>
+          <button class="button clock-button" data-multi-state-badge="clock-in" {% if today_attendance.check_in_time %}disabled{% endif %}>Check In</button>
         </form>
         <form action="{% url 'attendance:check_out' %}" method="post">{% csrf_token %}
           {% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
-          <button class="button clock-button" {% if not today_attendance.check_in_time or today_attendance.check_out_time %}disabled{% endif %}>Check Out</button>
+          <button class="button clock-button" data-multi-state-badge="clock-out" {% if not today_attendance.check_in_time or today_attendance.check_out_time %}disabled{% endif %}>Check Out</button>
         </form>
       </div>
     {% else %}<p class="phase3-note muted">The attendance clock is unavailable while your staff record is outside its active dates.</p>{% endif %}

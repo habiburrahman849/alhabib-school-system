@@ -15,6 +15,7 @@ from academics.models import AcademicYear, Section
 from accounts.access import admin_required, school_role
 from accounts.audit import record_event
 from accounts.models import SystemSettings
+from exams.selectors import student_latest_result
 
 from .forms import (
     DirectoryFilters, EnrollmentForm, EnrollmentStudentForm, GuardianForm, GuardianInteractionForm,
@@ -153,6 +154,7 @@ def profile(request, pk, tab='overview'):
     context = profile_context(request, student, tab)
     context['placement'] = profile_placement(student)
     if tab == 'overview':
+        context['latest_exam_result'] = student_latest_result(student)
         context['staff_assignment'] = placement_staff(context['placement'])
         context['automatic_siblings'], context['manual_siblings'] = related_students(student)
         context['exits'] = student.exits.select_related('recorded_by')
@@ -237,23 +239,18 @@ def edit_student(request, pk):
 
 @admin_required
 def record_exit(request, pk):
+    from documents.exceptions import DocumentError
+    from documents.services import record_student_exit
+
     data = request.POST if request.method == 'POST' else None
-    with transaction.atomic():
-        if data is not None:
-            lock_student_records()
-        student = student_record(pk)
-        form = StudentExitForm(student, data)
-        if data is not None and form.is_valid():
-            entry = form.save(commit=False)
-            entry.student = student
-            entry.recorded_by = request.user
-            entry.save()
-            audit_change(request.user, 'Create', entry, form)
-            if student.exits.first().pk == entry.pk and student.status != entry.student_status:
-                previous = student.status
-                student.status = entry.student_status
-                student.save(update_fields=['status', 'updated_at'])
-                record_event(request.user, 'Update', student, before={'status': previous}, after={'status': student.status})
+    student = student_record(pk)
+    form = StudentExitForm(student, data)
+    if data is not None and form.is_valid():
+        try:
+            record_student_exit(student, **form.cleaned_data, user=request.user)
+        except DocumentError as error:
+            form.add_error(error.field if error.field in form.fields else None, str(error))
+        else:
             messages.success(request, 'Student exit recorded.')
             return redirect('students:profile', pk=pk)
     return render(request, 'students/form.html', {

@@ -1,0 +1,15 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<article class="panel finance-panel">
+  <div class="finance-title"><h2>Fee receipt</h2>
+    <div class="finance-actions">
+      <a class="button" href="{% url 'fees:student' receipt.student_id %}">Student account</a>
+      <a class="button finance-green" href="{% url 'fees:print' receipt.pk %}?print=1">Print Receipt</a>
+      {% if not receipt.is_cancelled %}<a class="button finance-danger" href="{% url 'fees:cancel_receipt' receipt.pk %}">Cancel Receipt</a>{% endif %}
+    </div>
+  </div>
+  {% include "fees/receipt_identity.html" %}
+  {% include "fees/receipt_items.html" %}
+</article>
+{% endblock %}

@@ -6,8 +6,8 @@
   {% if draft %}<p>Draft · {{ draft.student.registration_no }}</p>{% endif %}
 </div>
 <div class="admission-wizard">
-  <section class="panel wizard-progress" aria-label="Admission progress">
-    <div class="wizard-progress-heading"><strong>Step {{ step }} of 5</strong><span>{{ progress }}% complete</span></div>
+  <section class="panel wizard-progress" aria-label="Admission progress" data-progress-target="{{ progress }}">
+    <div class="wizard-progress-heading"><strong>Step {{ step }} of 5</strong><span data-progress-percent>{{ progress }}% complete</span></div>
     <progress value="{{ progress }}" max="100" aria-label="Completed phases">{{ progress }}%</progress>
     <ol>
       {% for number, title, link in tabs %}
@@ -101,9 +101,9 @@
       {% endif %}
     </section>
     <div class="form-actions wizard-actions">
-      {% if step == 5 %}<button class="button wizard-green" name="action" value="finalize" type="submit">Add Student</button>
-      {% else %}<button class="button wizard-green" name="action" value="next" type="submit">Next Step</button>{% endif %}
-      <button class="button wizard-secondary" name="action" value="save" type="submit">Save as Draft</button>
+      {% if step == 5 %}<button class="button wizard-green" name="action" value="finalize" type="submit" data-multi-state-badge="admission-submit">Add Student</button>
+      {% else %}<button class="button wizard-green" name="action" value="next" type="submit" data-multi-state-badge="admission-next">Next Step</button>{% endif %}
+      <button class="button wizard-secondary" name="action" value="save" type="submit" data-multi-state-badge="admission-draft">Save as Draft</button>
       {% if back %}<a class="button wizard-secondary" href="{{ back }}">Back</a>{% endif %}
       <a class="button wizard-red" href="{% url 'students:directory' %}{% if draft %}?status=Draft{% endif %}">Cancel</a>
       {% if draft %}<button class="button wizard-red" name="action" value="discard" type="submit" data-discard>Discard draft</button>{% endif %}

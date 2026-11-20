@@ -11,7 +11,7 @@
   <div class="phase3-fields">{% include "students/fields.html" %}</div>
   <div class="form-actions">
     <button class="button button-primary" type="submit">{{ submit_label|default:"Save" }}</button>
-    <a class="button" href="{{ back_url }}">Cancel</a>
+    <a class="button button-cancel" href="{{ back_url }}">Cancel</a>
     {% if alternate_url %}<a class="back-link" href="{{ alternate_url }}">{{ alternate_label }}</a>{% endif %}
   </div>
 </form>

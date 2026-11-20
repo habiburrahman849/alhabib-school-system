@@ -1,21 +1,26 @@
 {% extends "school/base.html" %}
-{% load static %}
+{% load static portal_ui %}
 {% block page_assets %}
   {% if dashboard_name == "teacher" %}<link rel="stylesheet" href="{% static 'staff/phase3.css' %}">{% endif %}
 {% endblock %}
 {% block content %}
-<div class="page-heading">
-  <h1>{{ page_title }}</h1>
-  {% if dashboard_name == "principal" %}<p>Review the academic setup and manage school operations.</p>{% endif %}
-  {% if dashboard_name == "accountant" %}<p>Review the fees configured for your school.</p>{% endif %}
-  {% if dashboard_name == "teacher" %}<p>Welcome, {{ request.user.first_name|default:request.user.username }}.</p>{% endif %}
-</div>
+{% dashboard_display as display %}
+<div class="portal-dashboard"{% if display.finance %} data-amount-dashboard="{{ request.user.pk }}"{% endif %}>
+{% include "accounts/dashboard_hero.html" %}
+<nav class="dashboard-quick" aria-label="Quick actions">
+  {% for label, url, icon, tone in display.actions %}
+    <a href="{{ url }}" class="dashboard-quick-action">
+      <span class="quick-action-icon" data-tone="{{ tone }}">{% include "school/ui_icon.html" with name=icon %}</span>{{ label }}
+    </a>
+  {% endfor %}
+</nav>
+{% if display.finance %}{% include "accounts/dashboard_finance.html" %}{% endif %}
 {% if dashboard_name != "teacher" %}
   {% include "school/tabs.html" with items=dashboard_tabs label="Dashboards" %}
 {% endif %}
 <section class="stat-grid" aria-label="School overview">
   {% for label, value in stats %}
-    <div class="panel stat-card"><div class="stat-label">{{ label }}</div><div class="stat-value">{{ value }}</div></div>
+    <div class="panel stat-card"><div class="stat-label">{{ label }}</div><div class="stat-value"{% if dashboard_name == 'accountant' %} data-private-amount{% endif %}><span>{{ value }}</span></div></div>
   {% endfor %}
 </section>
 {% if dashboard_name == "teacher" %}
@@ -32,4 +37,15 @@
     {% endfor %}
   </div>
 </section>
+{% if display.activity %}
+  <section class="panel dashboard-activity" aria-labelledby="activity-heading">
+    <div class="dashboard-section-title"><h2 id="activity-heading">Seven-day finance activity</h2><a class="back-link" href="{% url 'finance:ledger' %}">Open Ledger</a></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Date</th><th scope="col">Receipts</th><th scope="col">Expenses</th></tr></thead>
+      <tbody>{% for day, income, expense in display.activity %}<tr><th scope="row">{{ day|date:"D, j M" }}</th>
+        <td data-private-amount><span>{{ income }}</span></td><td data-private-amount><span>{{ expense }}</span></td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+{% endif %}
+</div>
 {% endblock %}

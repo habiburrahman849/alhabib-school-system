@@ -1,5 +1,8 @@
-<nav class="tabs" aria-label="{{ label }}">
+{% load portal_ui %}
+<nav class="tabs" aria-label="{{ label }}" data-layout-group="tabs-{{ label|slugify }}">
   {% for tab in items %}
-    <a href="{{ tab.url }}" {% if tab.active %}aria-current="page"{% endif %}>{{ tab.label }}</a>
+    <a href="{{ tab.url }}" data-layout-id="active-tab-pill" {% if tab.active %}aria-current="page"{% endif %}>
+      {% include "school/ui_icon.html" with name=tab.label|tab_icon %}<span>{{ tab.label }}</span>
+    </a>
   {% endfor %}
 </nav>

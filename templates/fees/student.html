@@ -1,0 +1,49 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<section class="panel finance-panel">
+  <div class="finance-title">
+    <div><h2>{{ student.full_name }}</h2><p class="muted">{{ student.registration_no }}{% if student.guardian %} · {{ student.guardian.full_name }}{% endif %}</p></div>
+    <div class="finance-due"><span>Total dues</span><strong>PKR {{ due }}</strong></div>
+  </div>
+  <div class="finance-actions">
+    <a class="button button-small" href="{% url 'fees:add_invoice' student.pk %}">Add invoice</a>
+    {% if has_admission_plan %}
+      <form method="post" action="{% url 'fees:admission' student.pk %}">{% csrf_token %}
+        <button class="button button-small" type="submit">Generate admission invoices</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+<section class="panel finance-panel finance-block">
+  <h2>Outstanding invoices</h2>
+  {% if rows %}
+  <form method="post" data-payment-form>
+    {% csrf_token %}{{ form.non_field_errors }}{{ form.invoice_ids.errors }}
+    <div class="table-scroll"><table aria-label="Outstanding invoices">
+      <thead><tr><th scope="col">Pay</th><th scope="col">Invoice</th><th scope="col">Due date</th><th scope="col">Status</th><th scope="col">Balance (PKR)</th><th scope="col">Amount to pay (PKR)</th><th scope="col">Action</th></tr></thead>
+      <tbody>{% for fee, status, amount, selected in rows %}
+        <tr>
+          <td><input type="checkbox" name="invoice_ids" value="{{ fee.pk }}" aria-label="Pay {{ fee }}"{% if selected %} checked{% endif %}></td>
+          <th scope="row">{{ fee.fee_head.name }}<small class="subline">{{ fee.month_year|date:"F Y" }} · {{ fee.source }}</small></th>
+          <td>{{ fee.due_date|date:"d M Y" }}</td><td>{% include "fees/status.html" %}</td><td>{{ fee.balance }}</td>
+          <td class="finance-amount"><label class="sr-only" for="{{ amount.id_for_label }}">{{ amount.label }}</label>{{ amount }}{{ amount.errors }}</td>
+          <td>{% if not fee.paid %}<a class="back-link finance-cancel" href="{% url 'fees:cancel_invoice' fee.pk %}">Cancel</a>{% endif %}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <div class="finance-payment">
+      {% include "students/field.html" with field=form.payment_mode %}
+      {% include "students/field.html" with field=form.bank_account %}
+      {% include "students/field.html" with field=form.remarks %}
+    </div>
+    <div class="form-actions"><button class="button finance-green" type="submit" data-multi-state-badge="collect-fee">Generate Receipt</button></div>
+  </form>
+  {% else %}<p class="muted">This account has no outstanding invoices.</p>{% endif %}
+</section>
+<section class="panel finance-panel finance-block">
+  <h2>Receipt history</h2>
+  {% include "fees/receipt_table.html" %}
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+<section class="panel exam-panel">
+  <h2>{{ month|date:"F Y" }}</h2>
+  <p class="muted">The score averages attendance hours against expected hours and the percentage of weekly tests completed. Each available measure has equal weight.</p>
+  <form class="exam-tools" method="post">
+    {% include "exams/filters.html" %}
+    <button class="button" name="action" value="view" type="submit">View Month</button>
+    <button class="button exam-green" name="action" value="calculate" type="submit">Calculate Rankings</button>
+    {% csrf_token %}
+  </form>
+  <div class="table-scroll"><table aria-label="Monthly teacher rankings">
+    <thead><tr><th scope="col">Rank</th><th scope="col">Teacher</th><th scope="col">Hours</th><th scope="col">Present days</th><th scope="col">Tests due</th><th scope="col">Tests done</th><th scope="col">Score</th></tr></thead>
+    <tbody>{% for entry in page %}<tr>
+      <td>{{ entry.rank }}</td><th scope="row">{{ entry.staff.full_name }}</th><td>{{ entry.hours_worked }}</td>
+      <td>{{ entry.present_days }}</td><td>{{ entry.tests_due }}</td><td>{{ entry.tests_done }}</td><td>{{ entry.score }}%</td>
+    </tr>{% empty %}<tr><td colspan="7" class="empty-state">No teacher rankings have been calculated for this month.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

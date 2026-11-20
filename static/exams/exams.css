@@ -1,0 +1,22 @@
+.exam-panel { padding: 16px; min-width: 0; }
+.exam-panel > h2 { margin-bottom: 7px; }
+.exam-block { margin-bottom: 14px; }
+.exam-title, .exam-actions, .exam-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.exam-title { justify-content: space-between; margin-bottom: 10px; }
+.exam-tools { align-items: end; margin-block: 10px; }
+.exam-tools .field { margin: 0; min-width: 0; max-width: 100%; }
+.exam-job-actions { align-items: end; }
+.exam-job-actions .exam-tools { margin-bottom: 0; }
+.exam-green { color: #fff; background: #166534; border-color: #166534; }
+.exam-green:hover { color: #fff; background: #14532d; border-color: #14532d; }
+.exam-mark { min-width: 135px; }
+.exam-mark input { min-width: 90px; }
+.exam-link { text-decoration: underline; text-underline-offset: 3px; }
+.exam-summary { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0 0 14px; }
+.exam-summary dt { color: var(--muted); font-size: .85rem; }
+.exam-summary dd { margin: 3px 0 0; font-weight: 650; }
+.exam-tools > .errorlist { flex-basis: 100%; }
+@media (max-width: 540px) {
+  .exam-tools .field { flex: 1 1 145px; }
+  .exam-title { align-items: start; }
+}

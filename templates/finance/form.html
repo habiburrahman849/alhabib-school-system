@@ -1,0 +1,20 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<form class="panel form-panel financial-form" method="post"{% if payment %} data-payment-form{% endif %}>
+  {% csrf_token %}
+  {% include "school/fields.html" %}
+  {% if show_salary %}
+    {{ salary_amounts|json_script:"salary-options" }}
+    <dl class="finance-salary-preview" aria-live="polite">
+      <div><dt>Basic salary</dt><dd data-basic>—</dd></div>
+      <div><dt>Allowances</dt><dd data-allowances>—</dd></div>
+      <div><dt>Net salary</dt><dd data-net>—</dd></div>
+    </dl>
+  {% endif %}
+  <div class="form-actions">
+    <button class="button {% if danger %}finance-danger{% else %}finance-green{% endif %}" type="submit">{{ submit_label }}</button>
+    <a class="button{% if not danger %} button-cancel{% endif %}" href="{{ back_url }}">{% if danger %}Go back{% else %}Cancel{% endif %}</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "documents/base.html" %}
+{% block content %}
+{% include "documents/heading.html" %}
+<section class="panel doc-panel">
+  <div class="doc-title"><div><h2>{{ case.enrollment.student.full_name }}</h2>
+    <p class="muted">{{ case.enrollment.school_class }} / {{ case.enrollment.section.section_name }} · {{ case.case_date|date:"d M Y" }} · {{ case.reported_by.username }}</p>
+  </div><span class="badge">{{ case.status }}</span></div>
+  <div class="doc-description"><h3>Case description</h3><p>{{ case.description|linebreaksbr }}</p></div>
+  {% if case.action_taken %}<div class="doc-description"><h3>Action taken</h3><p>{{ case.action_taken|linebreaksbr }}</p></div>{% endif %}
+  <p>Fine · PKR {{ case.fine_amount }} {% if case.fine_invoice_id %}<a class="doc-link" href="{% url 'fees:invoice' case.fine_invoice_id %}">View fine invoice</a>{% endif %}</p>
+  {% if case.verified_by %}<p class="muted">Reviewed by {{ case.verified_by.username }}{% if case.verified_at %} · {{ case.verified_at|date:"d M Y, g:i A" }}{% endif %}</p>{% endif %}
+</section>
+{% if can_review %}
+<form class="panel form-panel doc-block" method="post">
+  {% csrf_token %}
+  <h2>Review decision</h2>
+  {% include "school/fields.html" %}
+  <div class="form-actions"><button class="button doc-green" type="submit">Save Decision</button></div>
+</form>
+{% endif %}
+{% endblock %}

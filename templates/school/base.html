@@ -1,4 +1,4 @@
-{% load static %}
+{% load static portal_ui %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -8,11 +8,18 @@
   <link rel="stylesheet" href="{% static 'school/school.css' %}">
   <script src="{% static 'school/school.js' %}" defer></script>
   {% block page_assets %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/motion-ui.js' %}" defer></script>
+  <script src="{% static 'js/portal.js' %}" defer></script>
+  <script src="{% static 'js/table-export.js' %}" defer></script>
 </head>
-<body>
+<body data-ui-symbols="{% static 'images/portal-symbols.svg' %}">
 {% include "school/icons.html" %}
 {% block body %}
 <a class="skip-link" href="#main-content">Skip to content</a>
+<div class="nav-progress" data-navigation-progress hidden aria-hidden="true">
+  <div class="nav-progress-track"><div data-navigation-fill></div></div><span data-navigation-percent>0%</span>
+</div>
 <div class="workspace" data-workspace>
   <aside class="sidebar" id="school-navigation" aria-label="School navigation">
     <div class="sidebar-brand">
@@ -25,34 +32,40 @@
         {% include "school/icon.html" with name="sidebar" %}
       </button>
     </div>
-    <nav class="side-nav" aria-label="Main">
-      {% for label, icon, items, grouped, active in school_navigation %}
+    {% navigation_sections school_navigation as navigation %}
+    <nav class="side-nav" aria-label="Main" data-layout-group="sidebar">
+      {% for heading, groups in navigation %}
+        <div class="nav-section">
+          <p class="nav-section-title">{{ heading }}</p>
+          {% for label, icon, items, grouped, active, tone in groups %}
         {% if grouped %}
           <details class="nav-group" {% if active %}open{% endif %}>
             <summary class="nav-item {% if active %}nav-parent-active{% endif %}" title="{{ label }}">
-              {% include "school/icon.html" with name=icon %}
+              <span class="nav-icon" data-tone="{{ tone }}">{% include "school/icon.html" with name=icon %}</span>
               <span class="nav-label">{{ label }}</span>
               {% include "school/icon.html" with name="chevron-down" class="nav-chevron" %}
             </summary>
             <div class="nav-children">
               {% for item in items %}
-                <a href="{{ item.url }}" {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>
+                <a href="{{ item.url }}" data-layout-id="active-sidebar-pill" {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>
               {% endfor %}
             </div>
           </details>
         {% else %}
           {% for item in items %}
-            <a class="nav-item" href="{{ item.url }}" title="{{ label }}" {% if item.active %}aria-current="page"{% endif %}>
-              {% include "school/icon.html" with name=icon %}
+            <a class="nav-item" href="{{ item.url }}" title="{{ label }}" data-layout-id="active-sidebar-pill" {% if item.active %}aria-current="page"{% endif %}>
+              <span class="nav-icon" data-tone="{{ tone }}">{% include "school/icon.html" with name=icon %}</span>
               <span class="nav-label">{{ label }}</span>
               {% if item.phase %}<span class="phase-badge nav-phase">{{ item.phase }}</span>{% endif %}
             </a>
           {% endfor %}
         {% endif %}
+          {% endfor %}
+        </div>
       {% endfor %}
     </nav>
     <div class="sidebar-user">
-      <span class="avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+      <span class="avatar" aria-hidden="true">{{ request.user.get_full_name|default:request.user.username|initials }}</span>
       <div class="sidebar-identity">
         <strong title="{{ request.user.username }}">{{ request.user.username }}</strong>
         <span class="badge">{{ school_role }}</span>
@@ -74,14 +87,34 @@
         {% if section %}<span class="crumb-parent">{{ section }}</span>{% include "school/icon.html" with name="chevron-right" %}{% endif %}
         <span class="crumb-current">{{ page_title }}</span>
       </div>
+      {% if request.user.is_authenticated %}
+        <div class="global-search" role="search" data-global-search
+          {% if school_role == 'Admin' or school_role == 'Teacher' %}data-students="{% url 'students:directory' %}"{% endif %}
+          {% if school_role == 'Admin' %}data-parents="{% url 'students:guardians' %}" data-staff="{% url 'staff:directory' %}"{% endif %}>
+          <label class="sr-only" for="portal-quick-search">Search the school portal</label>
+          <span class="global-search-icon">{% include "school/icon.html" with name="search" %}</span>
+          <input id="portal-quick-search" type="search" autocomplete="off" placeholder="Search students, parents, staff, or pages..."
+                 aria-controls="portal-search-results" aria-expanded="false">
+          <kbd class="search-shortcut">Ctrl K</kbd>
+          <div class="search-dropdown" id="portal-search-results" hidden>
+            <p class="search-feedback" data-search-feedback role="status"></p>
+            <ul class="search-results" data-search-results></ul>
+          </div>
+        </div>
+      {% endif %}
       <div class="header-actions">
+        <span class="lan-status" data-multi-state-badge data-lan-probe="{% static 'images/portal-symbols.svg' %}"
+              data-motion-state="idle" data-idle-label="Local LAN" data-processing-label="Checking LAN"
+              data-success-label="Local LAN" data-error-label="LAN unavailable" aria-live="polite">
+          {% include "school/ui_icon.html" with name="network" %}<span>Local LAN</span>
+        </span>
         <a class="icon-button bell" href="{% url 'accounts:notifications' %}" aria-label="Notifications, {{ unread_count }} unread" title="Notifications">
           {% include "school/icon.html" with name="bell" %}
           {% if unread_count %}<span aria-hidden="true">{% if unread_count > 99 %}99+{% else %}{{ unread_count }}{% endif %}</span>{% endif %}
         </a>
         <details class="user-menu">
           <summary class="user-trigger" aria-label="User menu" title="User menu">
-            <span class="avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+            <span class="avatar" aria-hidden="true">{{ request.user.get_full_name|default:request.user.username|initials }}</span>
             {% include "school/icon.html" with name="chevron-down" %}
           </summary>
           <div class="user-dropdown">

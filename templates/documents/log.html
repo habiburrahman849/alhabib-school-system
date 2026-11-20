@@ -1,0 +1,24 @@
+{% extends "documents/base.html" %}
+{% block content %}
+{% include "documents/heading.html" %}
+<section class="panel doc-panel">
+  <div class="data-table-toolbar">
+    <form class="doc-tools" method="get">{% include "documents/filters.html" %}</form>
+    {% if page.object_list %}{% include "school/table_exports.html" with table_id="document-log-table" %}{% endif %}
+  </div>
+  <div class="table-scroll"><table id="document-log-table" aria-label="Document issue history">
+    <thead><tr><th scope="col">Document</th><th scope="col">Student</th><th scope="col">Date</th><th scope="col">Issued by</th><th scope="col">Dues at issue</th><th scope="col">Override</th><th scope="col">Invoice</th><th class="actions-column" scope="col">Actions</th></tr></thead>
+    <tbody>{% for log in page %}<tr>
+      <th scope="row"><a class="doc-link" href="{% url 'documents:print' log.pk %}">{{ log.get_document_type_display }}</a></th>
+      <td>{{ log.student.full_name }}<small class="subline table-id">{{ log.student.registration_no }}</small></td>
+      <td>{{ log.issue_date|date:"d M Y" }}</td><td>{{ log.issued_by.username }}</td><td>PKR {{ log.dues_at_issue }}</td>
+      <td>{% if log.override_file %}<a class="doc-link" href="{% url 'documents:permission' log.pk %}">Download written permission</a>
+        <small class="subline">{{ log.override_reason }}</small>{% if log.overridden_by %}<small class="subline">{{ log.overridden_by.username }}</small>{% endif %}
+        {% else %}—{% endif %}</td>
+      <td>{% if log.fee_invoice_id %}<a class="doc-link" href="{% url 'fees:invoice' log.fee_invoice_id %}">View invoice</a>{% else %}—{% endif %}</td>
+      <td><div class="row-actions">{% url 'documents:print' log.pk as print %}{% include "school/row_action.html" with href=print label="Print document" action="print" icon="printer" %}</div></td>
+    </tr>{% empty %}<tr><td colspan="8" class="empty-state">No issued documents match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

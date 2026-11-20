@@ -1,0 +1,20 @@
+{% extends "documents/base.html" %}
+{% block content %}
+{% include "documents/heading.html" %}
+<section class="panel doc-panel">
+  <h2>Find a student</h2>
+  <form class="doc-tools" method="get">
+    <div class="field">{{ search.q.label_tag }}{{ search.q }}{{ search.q.errors }}</div>
+    <button class="button button-primary" type="submit">Search</button>
+  </form>
+  <div class="table-scroll"><table aria-label="Students">
+    <thead><tr><th scope="col">Student</th><th scope="col">Registration no.</th><th scope="col">Guardian</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for student in page %}<tr>
+      <th scope="row"><a class="doc-link" href="{% url 'students:profile' student.pk %}">{{ student.full_name }}</a></th>
+      <td>{{ student.registration_no }}</td><td>{{ student.guardian.full_name|default:"—" }}</td>
+      <td><a class="button button-small" href="{% url 'documents:issue' student.pk %}">Issue document</a></td>
+    </tr>{% empty %}<tr><td colspan="4" class="empty-state">No students match this search.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

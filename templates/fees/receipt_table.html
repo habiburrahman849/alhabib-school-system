@@ -1,0 +1,13 @@
+<div class="table-scroll"><table id="receipts-table" aria-label="Receipts">
+  <thead><tr><th scope="col">Receipt no.</th><th scope="col">Student</th><th scope="col">Date</th><th scope="col">Mode</th><th scope="col">Amount (PKR)</th><th scope="col">Status</th><th class="actions-column" scope="col">Actions</th></tr></thead>
+  <tbody>{% for receipt in page %}
+    <tr><th scope="row"><a class="finance-link table-id" href="{% url 'fees:receipt' receipt.pk %}">{{ receipt.receipt_no }}</a></th>
+      <td>{{ receipt.student.full_name }}</td><td>{{ receipt.receipt_date|date:"d M Y" }}</td>
+      <td>{{ receipt.payment_mode }}</td><td>{{ receipt.total_amount }}</td>
+      <td>{% if receipt.is_cancelled %}<span class="badge badge-danger">Cancelled</span>{% else %}<span class="badge badge-success">Recorded</span>{% endif %}</td>
+      <td><div class="row-actions">
+        {% url 'fees:receipt' receipt.pk as view %}{% include "school/row_action.html" with href=view label="View receipt" action="view" icon="eye" %}
+        {% url 'fees:print' receipt.pk as print %}{% include "school/row_action.html" with href=print label="Print receipt" action="print" icon="printer" %}
+      </div></td></tr>
+  {% empty %}<tr><td class="empty-state" colspan="7">No receipts recorded.</td></tr>{% endfor %}</tbody>
+</table></div>

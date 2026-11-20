@@ -1,0 +1,6 @@
+<div class="page-heading">
+  {% if back_url %}<a class="back-link" href="{{ back_url }}">{% include "school/icon.html" with name="arrow-left" %} Back</a>{% endif %}
+  <h1>{{ page_title }}</h1>
+  {% if description %}<p>{{ description }}</p>{% endif %}
+</div>
+{% if document_tabs %}{% include "school/tabs.html" with items=document_tabs label="Documents and student decisions" %}{% endif %}

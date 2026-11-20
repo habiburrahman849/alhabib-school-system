@@ -205,6 +205,8 @@ def discard_admission(actor, draft):
 
 
 def finalize_admission(actor, draft, documents, new_files):
+    from fees.services import generate_admission_invoices
+
     from .admission_forms import CONTACT_FIELDS, FEE_FIELDS, GUARDIAN_FIELDS, OTHER_FIELDS, ZERO
 
     validated = {}
@@ -250,6 +252,7 @@ def finalize_admission(actor, draft, documents, new_files):
         roll_no=validated['roll_no'] or next_roll(year, school_class, section),
     )
     audit_change(actor, 'Create', placement)
+    generate_admission_invoices(student, actor, enrollment=placement, plan=fee_plan)
     record_event(actor, 'Update', student, before={'status': Student.Status.DRAFT}, after={'status': Student.Status.ACTIVE})
     draft.data = {}
     draft.revision += 1

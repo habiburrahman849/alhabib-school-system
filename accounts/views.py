@@ -139,7 +139,7 @@ def accountant(request):
     ]
     return overview(request, 'Accountant Overview', stats, [
         ('System Settings', 'Review fees and school policies.', reverse('accounts:settings')),
-        ('Fees & Finance', 'See what is planned for Phase 4.', reverse('accounts:admin_placeholder', args=['finance'])),
+        ('Fees & Finance', 'Review cash and bank activity.', reverse('finance:ledger')),
     ], 'accountant')
 
 
@@ -156,6 +156,7 @@ def teacher_dashboard(request):
     ], [
         ('Attendance', 'Check In / Check Out', reverse('attendance:mine')),
         ('Academics', 'My Classes', reverse('staff:my_assignments')),
+        ('Weekly Tests & Marks', 'Enter marks for your assigned classes.', reverse('exams:my_marks')),
         ('Notifications', 'Read your school announcements.', reverse('accounts:notifications')),
     ], 'teacher', **attendance)
 
@@ -346,13 +347,10 @@ def mark_read(request, pk):
 
 
 ADMIN_PLACEHOLDERS = {
-    'finance': ('Fees & Finance', 'Phase 4', 'Student fees and finance tools will appear here.'),
-    'exams': ('Exams & Documents', 'Phases 5–6', 'Exams and school documents will appear here.'),
 }
 TEACHER_PLACEHOLDERS = {
     'attendance': ('Attendance', 'Phase 3', 'Check In / Check Out will appear here.'),
     'academics': ('Academics', 'Phase 3', 'My Classes & Timetable will appear here.'),
-    'marks': ('Weekly Tests & Marks', 'Phase 5', 'Weekly tests and marks will appear here.'),
 }
 
 
@@ -371,6 +369,12 @@ def admin_placeholder(request, key):
         return redirect('students:directory')
     if key == 'staff':
         return redirect('staff:directory')
+    if key == 'finance':
+        return redirect('fees:collect')
+    if key == 'exams':
+        return redirect('exams:index')
+    if key == 'documents':
+        return redirect('documents:index')
     return placeholder(request, key, ADMIN_PLACEHOLDERS)
 
 
@@ -380,6 +384,8 @@ def teacher_placeholder(request, key):
         return redirect('attendance:mine')
     if key == 'academics':
         return redirect('staff:my_assignments')
+    if key == 'marks':
+        return redirect('exams:my_marks')
     return placeholder(request, key, TEACHER_PLACEHOLDERS)
 
 

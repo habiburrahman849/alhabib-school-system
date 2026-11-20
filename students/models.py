@@ -300,6 +300,8 @@ class StudentExit(models.Model):
     reason = models.TextField()
     new_school = models.CharField(max_length=150, blank=True)
     recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    transfer_cert_log = models.ForeignKey('documents.DocumentLog', on_delete=models.PROTECT, null=True, blank=True,
+                                          related_name='student_exits')
 
     class Meta:
         ordering = ['-exit_date', '-pk']

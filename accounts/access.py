@@ -50,6 +50,14 @@ class PasswordChangeRequiredMiddleware:
         if not request.user.is_authenticated:
             return None
         profile = getattr(request.user, 'profile', None)
+        match = request.resolver_match
+        admin_only = (
+            match.app_name in {'fees', 'finance'}
+            or (match.app_name == 'documents' and match.url_name != 'propose')
+            or match.view_name == 'students:record_exit'
+        )
+        if admin_only and school_role(request.user) != 'Admin':
+            raise PermissionDenied
         if profile and profile.must_change_password and request.path_info not in {
             reverse('accounts:password_change'), reverse('logout'),
         }:

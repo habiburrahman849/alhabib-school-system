@@ -1,0 +1,22 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+<section class="panel exam-panel">
+  <div class="exam-title"><h2>Exam sessions</h2><a class="button exam-green" href="{% url 'exams:add_exam' %}">Add Exam</a></div>
+  {% if page.object_list %}<div class="data-table-toolbar">
+    {% include "school/table_search.html" with table_id="exam-sessions-table" %}
+    {% include "school/table_exports.html" with table_id="exam-sessions-table" %}
+  </div>{% endif %}
+  <div class="table-scroll"><table id="exam-sessions-table" aria-label="Exam sessions">
+    <thead><tr><th scope="col">Exam</th><th scope="col">Type</th><th scope="col">Academic year</th><th scope="col">Dates</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for exam in page %}<tr>
+      <th scope="row"><a class="exam-link" href="{% url 'exams:detail' exam.pk %}">{{ exam.name }}</a></th>
+      <td>{{ exam.get_exam_type_display }}</td><td>{{ exam.academic_year.year_name }}</td>
+      <td>{{ exam.start_date|date:"d M Y" }} – {{ exam.end_date|date:"d M Y" }}</td>
+      <td>{% if exam.is_locked %}{% include "exams/status.html" with status="Finalized" %}{% else %}<span class="badge">{{ exam.is_active|yesno:"Open,Inactive" }}</span>{% endif %}</td>
+      <td><div class="row-actions">{% url 'exams:detail' exam.pk as view %}{% include "school/row_action.html" with href=view label="Open schedule" action="view" icon="eye" %}</div></td>
+    </tr>{% empty %}<tr><td colspan="6" class="empty-state">No exam sessions yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

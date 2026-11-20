@@ -1,0 +1,15 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+<section class="panel form-panel">
+  <h2>{{ exam.name }}</h2>
+  {% if exam.is_locked %}<p>This exam is already finalized.</p>
+  {% else %}
+    <p>Finalizing publishes results and locks the schedule and marks. For students with at least one recorded mark or absence, any remaining blank subjects count as zero and fail.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions"><button class="button exam-green" type="submit">Finalize and Lock</button><a class="button" href="{{ back_url }}">Review marks</a></div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

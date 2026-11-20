@@ -1,0 +1,19 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+<section class="panel exam-panel">
+  <h2>Your assigned exam subjects</h2>
+  <div class="table-scroll"><table aria-label="Assigned exam subjects">
+    <thead><tr><th scope="col">Exam</th><th scope="col">Class</th><th scope="col">Subject</th><th scope="col">Date</th><th scope="col">Marks by section</th></tr></thead>
+    <tbody>{% for schedule, sections in schedules %}<tr>
+      <th scope="row">{{ schedule.exam.name }}{% if schedule.exam.is_locked %}<small class="subline">Finalized</small>{% endif %}</th>
+      <td>{{ schedule.school_class }}</td><td>{{ schedule.subject }}</td><td>{{ schedule.exam_date|date:"d M Y" }}</td>
+      <td><div class="exam-actions">
+        {% for section in sections %}<a class="button button-small" href="{% url 'exams:marks' schedule.pk section.pk %}">Section {{ section.section_name }}</a>
+        {% empty %}<span class="muted">No assigned sections for this test</span>{% endfor %}
+      </div></td>
+    </tr>{% empty %}<tr><td colspan="5" class="empty-state">No scheduled exams for your assignments.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

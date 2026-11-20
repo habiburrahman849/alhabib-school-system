@@ -5,6 +5,10 @@
   <h1>Congratulations!</h1>
 </div>
 <section class="panel wizard-success">
+  <div class="wizard-completion" data-progress-target="100">
+    <progress value="100" max="100" aria-label="Staff record complete">100%</progress>
+    <span class="badge badge-success" data-progress-percent>100% complete</span>
+  </div>
   <h2>{{ staff.full_name }}</h2>
   <p>{{ staff.staff_code }} · {{ staff.get_staff_type_display }}{% if staff.specialization %} · {{ staff.specialization }}{% endif %}</p>
   {% if temporary_password %}

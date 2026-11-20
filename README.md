@@ -93,7 +93,7 @@ New admission scans accept JPG, JPEG, PNG, or PDF up to 5 MB. Uploaded files sta
 
 Open **Edit student** from a student profile to update details and documents, or to update the shared guardian record, admission enrollment, fee plan, and manual sibling links. A change to the previous school requires both transfer certificates. The A4 admission form prints the passport-size photo and an attachment checklist.
 
-The admission fee plan stores the admission, tuition, card, and exam fees plus any concession. Total payable is the combined fees minus the concession. The wizard records the plan without creating an invoice or payment.
+The admission fee plan stores the admission, tuition, card, and exam fees plus any concession. Total payable is the combined fees minus the concession. Final admission creates the initial invoices through Phase 4, and the cashier records any payment separately through the student fee account.
 
 Under **Class Strength & Roster**, use **Assign staff** to select a teacher or head for a section and academic year. Total school strength counts active enrollments for the selected year across the school. Section totals reflect the student’s current status. Active students without an enrollment for the selected year appear as Ghost under their admission class in an Unassigned row.
 
@@ -137,3 +137,65 @@ For automatic jobs, use Windows Task Scheduler on the school server with the hos
 | --- | --- | --- |
 | `manage.py close_open_attendance` | 23:30 Karachi time | Adds a missing check-out remark for Admin review |
 | `manage.py send_absent_alert` | After the school's daily check-in window | Sends one in-app summary per Admin on working days when teachers have missing attendance records |
+
+## Phase 4 fees, receipts, and cash ledger
+
+```powershell
+Set-Location D:\School\alhabib_school
+.\venv\Scripts\python.exe manage.py makemigrations
+.\venv\Scripts\python.exe manage.py migrate
+.\venv\Scripts\python.exe manage.py seed_phase4 --defaults-only
+.\venv\Scripts\python.exe manage.py test
+.\venv\Scripts\python.exe manage.py runserver
+```
+
+Run `.env\Scripts\python.exe manage.py seed_phase4` on a demo database to include the inactive sample bank account along with the standard fee heads and expense categories.
+
+1. Under **Fees & Finance → Fee Setup & Concessions**, set a recurring fee amount and due day for each class and academic year. Tuition recurs by default. Exam and admission charges are one-time by default. Approved concessions apply to new invoices within their month range.
+2. Under **Monthly Invoices & Dues**, select a month in the current academic year and generate invoices. Repeating generation preserves existing invoices and their amounts. The equivalent command is `.env\Scripts\python.exe manage.py generate_invoices --month 2026-11`. Omit `--month` to use the current month.
+3. For admissions made before Phase 4, open the student’s **Fee account → Generate admission invoices** to bring over the saved fee plan. The plan concession is applied in order to admission, tuition, card, and exam fees until it is used up. Monthly billing skips a fee head already billed by that student’s admission plan for the same month.
+4. Use **Collect Fee & Receipts** to find a student and select invoices for full or partial payment. Bank and online payments require an active bank account. The A4 receipt shows each payment and the remaining balance at the time it was recorded.
+5. Use **Cash Ledger** to review bank balances, cash in hand, and the cash-basis trial balance, or to manage bank accounts. Expenses and salary payments post automatically to the ledger. Cancelling a receipt, expense, or salary payment requires a reason and records a separate reversal. Payroll can retain only one record per staff member and month, including cancelled payments.
+
+## Phase 5 exams, weekly tests, marks, results, and rankings
+
+```powershell
+Set-Location D:\School\alhabib_school
+.\venv\Scripts\python.exe -m pip install pandas==3.1.1 numpy==2.5.5
+.\venv\Scripts\python.exe manage.py makemigrations
+.\venv\Scripts\python.exe manage.py migrate
+.\venv\Scripts\python.exe manage.py seed_phase5
+.\venv\Scripts\python.exe manage.py test
+.\venv\Scripts\python.exe manage.py runserver
+```
+
+1. Under **Exams & Documents → Exams & Schedule**, add an exam and schedule each subject by class. Use **Grading Scale** to review or edit the percentage bands. `seed_phase5` installs an A+ to F scale when no grade bands are configured.
+2. Teachers use **Weekly Tests & Marks → My Marks** or **My Weekly Tests** to open a section they are assigned to teach. Each student entry accepts a score or an absence. Saving weekly marks completes the matching test assignment.
+3. Finalize the exam to publish results and lock marks and schedules. Class and section ranks use the two-decimal percentage, and equal percentages share a rank. A failed subject or an absence produces a failing result. Finalization includes every student with a recorded mark or absence. A remaining blank scheduled subject counts as zero and fails. The Students profile shows the latest finalized term result, or the latest weekly result when a term result is unavailable.
+4. Generate weekly tests for the current academic year under **Weekly Tests**. Weeks begin on Monday. The last working day is the due date, with Sundays and holidays excluded. The default weekly total and pass mark are 20 and 8. The **Weekly Leaderboard** shows three students ordered by total marks as a percentage of the available marks for their recorded tests. Students with absences on every recorded test are excluded. Equal percentages share rank.
+5. Under **Teacher Rankings**, select a month and calculate the rankings. The score averages two available percentages equally. Attendance hours are compared with expected hours on eligible working days, capped at 100%. Test completion is the percentage of assignments due that have been completed. Current-month figures run through today.
+
+The jobs are also available as management commands. Run or schedule each command from the project directory using the school server's local timezone. All three commands write a summary to the Audit Log.
+
+```powershell
+.\venv\Scripts\python.exe manage.py generate_weekly_tests
+.\venv\Scripts\python.exe manage.py mark_missed_weekly_tests
+.\venv\Scripts\python.exe manage.py calculate_teacher_rankings
+```
+
+## Phase 6 documents, discipline, and promotion
+
+```powershell
+Set-Location D:\School\alhabib_school
+.\venv\Scripts\python.exe manage.py makemigrations
+.\venv\Scripts\python.exe manage.py migrate
+.\venv\Scripts\python.exe manage.py test
+.\venv\Scripts\python.exe manage.py runserver
+```
+
+1. In **Exams & Documents → Issue Documents & Override**, find the student and select the document. Pending dues block the Student Card, Mark Sheet / DMC, and Roll Number Slip. To issue one of these with dues, enter the override reason and attach the Principal’s written permission as a PDF, JPG, or PNG of up to 5 MB.
+2. The first request for a chargeable document creates an invoice when needed. Collect that fee through **Fees & Finance** and then issue the document. The charge is reused for that document type and enrollment. A Student Card fee already included in admission is reused. The defaults are PKR 100 for the card and PKR 200 for Bonafide, Character, and Transfer Certificates. The migration preserves prices explicitly configured through System Settings.
+3. Reprint from **Document Issue Log**. The print layout is A4. Admin downloads for written permission are available from the issue history. The permission files live under the project’s `private_media/permissions/` directory. Back up the private files with the school database.
+4. Teachers use **Discipline → Propose Discipline Case** for their assigned sections. Admins verify, reject, or resolve cases under **Discipline & Fines**. Verification posts an approved positive fine to the student’s fee account once.
+5. In **Promotion Wizard**, choose the year, class, and finalized Final Term exam. A passing result at or above the configured minimum suggests Promoted. The default is 40%. Set up the next academic year and destination sections in Academics before approving. Approval assigns the next available roll number. A Detained student’s next enrollment is in the same class.
+6. Record an exit from the student profile. In **Exit / Migration Log**, open the linked Transfer Certificate or issue one for that exit.

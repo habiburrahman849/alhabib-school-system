@@ -1,0 +1,21 @@
+{% load static %}
+<section class="dashboard-hero" aria-labelledby="dashboard-heading">
+  <div class="hero-content">
+    <h1 id="dashboard-heading">{{ page_title }}</h1>
+    {% if dashboard_name == 'teacher' %}
+      <p class="hero-greeting">Welcome, {{ display.name }}</p>
+    {% else %}
+      <p class="hero-greeting" data-karachi-greeting data-title="{% if dashboard_name == 'principal' %}Principal{% else %}Accountant{% endif %}">
+        {% if display.now.hour < 12 %}Good morning{% elif display.now.hour < 18 %}Good afternoon{% else %}Good evening{% endif %}, {% if dashboard_name == 'principal' %}Principal{% else %}Accountant{% endif %}
+      </p>
+    {% endif %}
+    <div class="hero-meta">
+      <span>{% include "school/ui_icon.html" with name="calendar" %}<time data-karachi-date datetime="{{ display.now|date:'Y-m-d' }}">{{ display.now|date:"l, j F Y" }}</time></span>
+      <span>{% include "school/ui_icon.html" with name="clock" %}<time data-karachi-time datetime="{{ display.now|date:'c' }}">{{ display.now|time:"g:i A" }}</time> <abbr title="Pakistan Standard Time">PKT</abbr></span>
+      {% if display.session %}
+        <span class="session-pill">{% include "school/ui_icon.html" with name="school" %} Academic Session {{ display.session }}</span>
+      {% endif %}
+    </div>
+  </div>
+  <svg class="hero-illustration" viewBox="0 0 380 210" aria-hidden="true"><use href="{% static 'images/portal-symbols.svg' %}#school-illustration"></use></svg>
+</section>

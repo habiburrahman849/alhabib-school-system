@@ -1,0 +1,22 @@
+{% extends "finance/base.html" %}
+{% block title %}Fee receipt · {{ receipt.receipt_no }}{% endblock %}
+{% block body %}
+<main class="finance-print">
+  <div class="finance-print-controls">
+    <a class="button" href="{% url 'fees:receipt' receipt.pk %}">Back to receipt</a>
+    <button class="button finance-green" type="button" data-print{% if auto_print %} data-auto-print{% endif %}>Print / Save PDF</button>
+  </div>
+  <article class="panel finance-sheet">
+    <header class="finance-letterhead">
+      <div><h2>{{ letterhead.SchoolName|default:"Al-Habib School" }}</h2>
+        {% if letterhead.Address %}<p>{{ letterhead.Address|linebreaksbr }}</p>{% endif %}
+        {% if letterhead.Phone %}<p>{{ letterhead.Phone }}</p>{% endif %}
+      </div>
+      <div><h1>Fee Receipt</h1><p>{{ receipt.receipt_no }}</p></div>
+    </header>
+    {% include "fees/receipt_identity.html" %}
+    {% include "fees/receipt_items.html" %}
+    <div class="finance-signature">Authorized signature</div>
+  </article>
+</main>
+{% endblock %}

@@ -1,0 +1,45 @@
+<section class="dashboard-section" aria-labelledby="finance-dashboard-heading">
+  <div class="dashboard-section-title">
+    <h2 id="finance-dashboard-heading">Finance overview</h2>
+    <button class="button amount-toggle" type="button" data-amount-toggle aria-pressed="false" hidden>
+      {% include "school/ui_icon.html" with name="eye" %}<span>Hide amounts</span>
+    </button>
+  </div>
+  <div class="finance-kpi-grid">
+    {% for item in display.finance %}
+      <article class="finance-kpi" data-tone="{{ item.tone }}">
+        <div class="finance-kpi-top">
+          <h3>{{ item.label }}</h3><span class="finance-kpi-icon">{% include "school/ui_icon.html" with name=item.icon %}</span>
+        </div>
+        <p class="finance-kpi-value" data-private-amount><span>{{ item.amount }}</span></p>
+        <div class="finance-kpi-bottom">
+          <p>{{ item.detail }}{% if item.period_amount %}<strong data-private-amount><span>{{ item.period_amount }}</span></strong>{% endif %}</p>
+          <svg class="finance-sparkline" viewBox="0 0 112 34" aria-hidden="true" data-private-graphic>
+            <path d="M1 30H110" class="spark-track"/><polyline points="{{ item.line }}"/>
+          </svg>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+<section class="dashboard-section" aria-labelledby="operations-dashboard-heading">
+  <div class="dashboard-section-title"><h2 id="operations-dashboard-heading">School operations</h2></div>
+  <div class="operations-grid">
+    {% for item in display.operations %}
+      <article class="panel operation-card" data-tone="{{ item.tone }}">
+        <div class="operation-content">
+          <h3>{{ item.label }}</h3>
+          <strong class="operation-value"{% if item.private %} data-private-amount{% endif %}><span>{{ item.value }}</span></strong>
+          <p{% if item.private_detail %} data-private-amount{% endif %}><span>{{ item.detail }}</span>{% if item.private_detail %} outstanding{% endif %}</p>
+        </div>
+        <div class="operation-ring" data-ring-target="{{ item.percent }}"{% if item.private %} data-private-graphic{% endif %}>
+          <svg viewBox="0 0 52 52" aria-hidden="true">
+            <circle class="ring-track" cx="26" cy="26" r="21" />
+            <circle class="ring-value" data-ring-value cx="26" cy="26" r="21" pathLength="100" stroke-dasharray="{{ item.percent }} 100" />
+          </svg>
+          <span data-ring-percent>{{ item.percent }}%</span>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>

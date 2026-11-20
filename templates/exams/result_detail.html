@@ -1,0 +1,25 @@
+{% extends "exams/base.html" %}
+{% block content %}
+{% include "exams/heading.html" %}
+<section class="panel exam-panel">
+  <div class="exam-title">
+    <div><h2>{{ result.enrollment.student.full_name }}</h2><p class="muted">{{ result.exam.name }} · {{ result.enrollment.student.registration_no }}</p></div>
+    {% include "exams/status.html" with status=result.result_status %}
+  </div>
+  <dl class="exam-summary">
+    <div><dt>Total marks</dt><dd>{{ result.total_obtained }} / {{ result.total_max }}</dd></div>
+    <div><dt>Percentage</dt><dd>{{ result.percentage }}%</dd></div>
+    <div><dt>Grade</dt><dd>{{ result.grade }}</dd></div>
+    <div><dt>Class rank</dt><dd>{{ result.class_rank }}</dd></div>
+    <div><dt>Section rank</dt><dd>{{ result.section_rank }}</dd></div>
+  </dl>
+  <div class="table-scroll"><table aria-label="Subject results">
+    <thead><tr><th scope="col">Subject</th><th scope="col">Obtained</th><th scope="col">Pass mark</th><th scope="col">Maximum</th></tr></thead>
+    <tbody>{% for schedule, mark in subjects %}<tr>
+      <th scope="row">{{ schedule.subject }}</th>
+      <td>{% if mark.is_absent %}Absent{% elif mark %}{{ mark.obtained_marks }}{% else %}0 · Unentered{% endif %}</td>
+      <td>{{ schedule.pass_marks }}</td><td>{{ schedule.total_marks }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -5,7 +5,10 @@
   <h1>Congratulations!</h1>
 </div>
 <section class="panel record-panel wizard-success">
-  <span class="badge badge-success">100% complete</span>
+  <div class="wizard-completion" data-progress-target="100">
+    <progress value="100" max="100" aria-label="Admission complete">100%</progress>
+    <span class="badge badge-success" data-progress-percent>100% complete</span>
+  </div>
   <p>{{ student.full_name }} has been admitted and enrolled.</p>
   <dl class="record-details">
     <div><dt>Registration no.</dt><dd>{{ student.registration_no }}</dd></div>

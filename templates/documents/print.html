@@ -1,0 +1,67 @@
+{% extends "documents/base.html" %}
+{% block title %}{{ page_title }} · {{ data.name }}{% endblock %}
+{% block body %}
+<main class="doc-print">
+  <div class="doc-actions doc-print-controls">
+    <a class="button" href="{% url 'documents:log' %}">Back to Issue Log</a>
+    <button class="button doc-green" type="button" data-print-document>Print / Save PDF</button>
+  </div>
+  <article class="panel doc-sheet">
+    <header class="doc-letterhead">
+      <div><h2>{{ data.school.SchoolName|default:"Al-Habib School" }}</h2>
+        {% if data.school.Address %}<p>{{ data.school.Address|linebreaksbr }}</p>{% endif %}
+        {% if data.school.Phone %}<p>{{ data.school.Phone }}</p>{% endif %}
+        <h1>{{ page_title }}</h1>
+      </div>
+      {% if log.document_type == 'StudentCard' %}
+        <div class="doc-passport">
+          {% if log.student.photo %}<img src="{% url 'students:photo' log.student_id %}" alt="Photo of {{ data.name }}">
+          {% else %}<span>Student photo</span>{% endif %}
+        </div>
+      {% endif %}
+    </header>
+    <p class="doc-issue-line">{{ log.issue_date|date:"d M Y" }} · Document no. {{ log.pk }}</p>
+    <dl class="doc-details">
+      <div><dt>Student</dt><dd>{{ data.name }}</dd></div>
+      <div><dt>Father name</dt><dd>{{ data.father_name|default:"—" }}</dd></div>
+      <div><dt>Registration no.</dt><dd>{{ data.registration_no }}</dd></div>
+      {% if data.roll %}<div><dt>Roll no.</dt><dd>{{ data.roll }}</dd></div>{% endif %}
+      {% if data.class_name %}<div><dt>Class / section</dt><dd>{{ data.class_name }}{% if data.section %} / {{ data.section }}{% endif %}</dd></div>{% endif %}
+      {% if data.year %}<div><dt>Academic year</dt><dd>{{ data.year }}</dd></div>{% endif %}
+    </dl>
+    {% if log.document_type == 'MarkSheetDMC' %}
+      <h2>{{ data.exam_name }}</h2>
+      <table aria-label="Detailed marks">
+        <thead><tr><th scope="col">Subject</th><th scope="col">Obtained</th><th scope="col">Pass mark</th><th scope="col">Maximum</th></tr></thead>
+        <tbody>{% for subject in data.subjects %}<tr>
+          <th scope="row">{{ subject.name }}</th><td>{{ subject.score }}</td><td>{{ subject.pass_marks }}</td><td>{{ subject.maximum }}</td>
+        </tr>{% endfor %}</tbody>
+        <tfoot><tr><th scope="row">Total</th><td>{{ data.total_obtained }}</td><td>—</td><td>{{ data.total_max }}</td></tr></tfoot>
+      </table>
+      <dl class="doc-details">
+        <div><dt>Percentage</dt><dd>{{ data.percentage }}%</dd></div><div><dt>Grade</dt><dd>{{ data.grade }}</dd></div>
+        <div><dt>Result</dt><dd>{{ data.result }}</dd></div>
+        <div><dt>Class rank</dt><dd>{{ data.class_rank }}</dd></div><div><dt>Section rank</dt><dd>{{ data.section_rank }}</dd></div>
+      </dl>
+    {% elif log.document_type == 'RollSlip' %}
+      <h2>{{ data.exam_name }}</h2>
+      <table aria-label="Exam schedule">
+        <thead><tr><th scope="col">Subject</th><th scope="col">Exam date</th></tr></thead>
+        <tbody>{% for subject in data.subjects %}<tr><th scope="row">{{ subject.name }}</th><td>{{ subject.date }}</td></tr>{% endfor %}</tbody>
+      </table>
+    {% elif log.document_type == 'Bonafide' %}
+      <p class="doc-certificate-text">This is to certify that {{ data.name }} is recorded in the enrollment register of {{ data.school.SchoolName|default:"Al-Habib School" }}{% if data.admission_date %} with an admission date of {{ data.admission_date }}{% endif %}.</p>
+    {% elif log.document_type == 'Character' %}
+      <p class="doc-certificate-text">{{ data.school.SchoolName|default:"Al-Habib School" }} issues this character certificate for {{ data.name }} under registration number {{ data.registration_no }}.</p>
+    {% elif log.document_type == 'Transfer' %}
+      <p class="doc-certificate-text">The school issues this Transfer Certificate for {{ data.name }} under registration number {{ data.registration_no }}.</p>
+      {% if data.exit %}<dl class="doc-details">
+        <div><dt>Exit date</dt><dd>{{ data.exit.date }}</dd></div><div><dt>Exit type</dt><dd>{{ data.exit.type }}</dd></div>
+        {% if data.exit.new_school %}<div><dt>New school</dt><dd>{{ data.exit.new_school }}</dd></div>{% endif %}
+      </dl>{% endif %}
+    {% endif %}
+    {% if log.remarks %}<section class="doc-remarks"><h2>Remarks</h2><p>{{ log.remarks|linebreaksbr }}</p></section>{% endif %}
+    <div class="doc-stamp"><strong>Principal Signature &amp; Official Stamp</strong></div>
+  </article>
+</main>
+{% endblock %}

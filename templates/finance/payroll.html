@@ -1,0 +1,18 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<section class="panel finance-panel">
+  <div class="finance-title"><h2>Salary payments</h2><a class="button finance-green" href="{% url 'finance:pay_salary' %}">Pay Salary</a></div>
+  <div class="table-scroll"><table aria-label="Salary payments">
+    <thead><tr><th scope="col">Staff member</th><th scope="col">Month</th><th scope="col">Paid on</th><th scope="col">Basic / allowances</th><th scope="col">Deductions</th><th scope="col">Net (PKR)</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for item in page %}
+      <tr><th scope="row">{{ item.staff.full_name }}<small class="subline">{{ item.staff.staff_code }}</small></th>
+        <td>{{ item.month|date:"M Y" }}</td><td>{{ item.payment_date|date:"d M Y" }}<small class="subline">{{ item.payment_mode }}</small></td>
+        <td>{{ item.basic_salary }} / {{ item.allowances }}</td><td>{{ item.deductions }}</td><td>{{ item.net_salary }}</td>
+        <td>{% if item.is_cancelled %}<span class="badge badge-danger">Cancelled</span><small class="subline">{{ item.cancel_reason }}</small>{% else %}<span class="badge badge-success">Paid</span>{% endif %}</td>
+        <td>{% if not item.is_cancelled %}<a class="button button-small finance-danger" href="{% url 'finance:cancel_payment' 'payroll' item.pk %}">Cancel</a>{% endif %}</td></tr>
+    {% empty %}<tr><td class="empty-state" colspan="8">No salary payments recorded.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}

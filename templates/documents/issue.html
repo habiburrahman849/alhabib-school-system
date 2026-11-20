@@ -1,0 +1,42 @@
+{% extends "documents/base.html" %}
+{% block content %}
+{% include "documents/heading.html" %}
+<div class="doc-layout">
+  <section class="panel doc-panel">
+    <div class="doc-title">
+      <div><h2>{{ student.full_name }}</h2><p class="muted">{{ student.registration_no }}</p></div>
+      <div class="doc-dues"><span>Pending Dues</span><strong>PKR {{ dues }}</strong></div>
+    </div>
+    {% if pending %}
+      <div class="notice" role="status">
+        <p>Pay PKR {{ pending.balance }} on this document invoice before issuing the document.</p>
+        <a class="doc-link" href="{% url 'fees:invoice' pending.invoice.pk %}">Open document invoice</a>
+      </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" data-document-issue>
+      {% csrf_token %}{{ form.non_field_errors }}
+      {% include "students/field.html" with field=form.document_type %}
+      <div data-doc-exam>{% include "students/field.html" with field=form.exam %}</div>
+      <div data-doc-exit>{% include "students/field.html" with field=form.exit_entry %}</div>
+      {% include "students/field.html" with field=form.remarks %}
+      {% if dues %}
+        {{ gated_types|json_script:"dues-gated-document-types" }}
+        <fieldset class="doc-override" data-doc-override>
+          <legend>Principal Written Permission Override</legend>
+          <p class="muted">Upload the signed permission and enter a reason to issue this document while dues are pending.</p>
+          <div class="field"><label for="{{ form.override_file.id_for_label }}">{{ form.override_file.label }}</label>
+            {{ form.override_file }}{{ form.override_file.errors }}<p class="help-text">{{ form.override_file.help_text }}</p>
+          </div>
+          {% include "students/field.html" with field=form.override_reason %}
+        </fieldset>
+      {% endif %}
+      <div class="form-actions"><button type="submit" class="button doc-green">Issue Document</button></div>
+    </form>
+  </section>
+  <aside class="panel doc-panel">
+    <h2>Document fees</h2>
+    <dl class="doc-fees">{% for label, charge in charges %}<div><dt>{{ label }}</dt><dd>PKR {{ charge }}</dd></div>{% endfor %}</dl>
+    <a class="button button-small" href="{% url 'fees:student' student.pk %}">Open Student Fee Account</a>
+  </aside>
+</div>
+{% endblock %}

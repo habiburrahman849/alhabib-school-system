@@ -1,0 +1,38 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<section class="panel finance-panel">
+  <div class="finance-title"><h2>Fee heads</h2><a class="button" href="{% url 'fees:add_setup' 'heads' %}">Add fee head</a></div>
+  <div class="table-scroll"><table aria-label="Fee heads">
+    <thead><tr><th scope="col">Name</th><th scope="col">Frequency</th><th scope="col">Type</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for head in heads %}
+      <tr><th scope="row">{{ head.name }}</th><td>{{ head.is_recurring|yesno:"Recurring,One-time" }}</td>
+        <td>{{ head.is_system_head|yesno:"System,Standard" }}</td><td><a class="button button-small" href="{% url 'fees:edit_setup' 'heads' head.pk %}">Edit</a></td></tr>
+    {% empty %}<tr><td class="empty-state" colspan="4">No fee heads yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="panel finance-panel finance-block">
+  <div class="finance-title"><h2>Fee structures</h2><a class="button" href="{% url 'fees:add_setup' 'structures' %}">Add fee structure</a></div>
+  <div class="table-scroll"><table aria-label="Fee structures">
+    <thead><tr><th scope="col">Year</th><th scope="col">Class</th><th scope="col">Fee head</th><th scope="col">Amount (PKR)</th><th scope="col">Due day</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for structure in structures %}
+      <tr><td>{{ structure.academic_year }}</td><td>{{ structure.school_class }}</td><th scope="row">{{ structure.fee_head }}</th>
+        <td>{{ structure.amount }}</td><td>{{ structure.due_day }}</td><td><a class="button button-small" href="{% url 'fees:edit_setup' 'structures' structure.pk %}">Edit</a></td></tr>
+    {% empty %}<tr><td class="empty-state" colspan="6">No class fee structures yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="panel finance-panel finance-block">
+  <div class="finance-title"><h2>Student concessions</h2><a class="button" href="{% url 'fees:add_setup' 'concessions' %}">Approve concession</a></div>
+  <div class="table-scroll"><table aria-label="Approved concessions">
+    <thead><tr><th scope="col">Student / year</th><th scope="col">Fee head</th><th scope="col">Discount</th><th scope="col">Months</th><th scope="col">Approved by</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for rule in concessions %}
+      <tr><th scope="row">{{ rule.enrollment.student.full_name }}<small class="subline">{{ rule.enrollment.academic_year.year_name }}</small></th>
+        <td>{{ rule.fee_head|default:"All fee heads" }}</td>
+        <td>{% if rule.discount_type == 'Percent' %}{{ rule.discount_value }}%{% else %}PKR {{ rule.discount_value }}{% endif %}</td>
+        <td>{{ rule.from_month|date:"M Y" }} – {{ rule.to_month|date:"M Y"|default:"Open" }}</td>
+        <td>{{ rule.approved_by.username }}<small class="subline">{{ rule.reason }}</small></td>
+        <td><a class="button button-small" href="{% url 'fees:edit_setup' 'concessions' rule.pk %}">Edit</a></td></tr>
+    {% empty %}<tr><td class="empty-state" colspan="6">No concessions approved.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

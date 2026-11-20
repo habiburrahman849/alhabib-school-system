@@ -1,0 +1,17 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<section class="panel finance-panel">
+  <div class="finance-title"><h2>{{ page_title }}</h2><a class="button" href="{% url 'finance:add_option' kind %}">Add {{ label }}</a></div>
+  <div class="table-scroll"><table aria-label="{{ page_title }}">
+    <thead><tr><th scope="col">Name</th>{% if kind == 'banks' %}<th scope="col">Account no.</th><th scope="col">Opening balance (PKR)</th>{% endif %}
+      <th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for entry in entries %}
+      <tr>{% if kind == 'banks' %}<th scope="row">{{ entry.bank_name }}<small class="subline">{{ entry.account_title }}</small></th>
+        <td>{{ entry.account_no }}</td><td>{{ entry.opening_balance }}</td>{% else %}<th scope="row">{{ entry.name }}</th>{% endif %}
+        <td><span class="badge{% if entry.is_active %} badge-success{% endif %}">{{ entry.is_active|yesno:"Active,Inactive" }}</span></td>
+        <td><a class="button button-small" href="{% url 'finance:edit_option' kind entry.pk %}">Edit</a></td></tr>
+    {% empty %}<tr><td class="empty-state" colspan="{% if kind == 'banks' %}5{% else %}3{% endif %}">No entries yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "finance/base.html" %}
+{% block content %}
+{% include "finance/heading.html" %}
+<section class="panel finance-panel">
+  <div class="finance-title">
+    <div><h2>{{ fee.fee_head }} · {{ fee.enrollment.student.full_name }}</h2><p>{{ fee.enrollment.student.registration_no }} · {{ fee.source }}</p></div>
+    {% include "fees/status.html" %}
+  </div>
+  <dl class="finance-receipt-identity">
+    <div><dt>Invoice month</dt><dd>{{ fee.month_year|date:"F Y" }}</dd></div>
+    <div><dt>Due date</dt><dd>{{ fee.due_date|date:"d M Y" }}</dd></div>
+    <div><dt>Net amount</dt><dd>PKR {{ fee.net_amount }}</dd></div>
+    <div><dt>Remaining balance</dt><dd>PKR {{ balance }}</dd></div>
+    {% if fee.is_cancelled %}<div><dt>Cancellation reason</dt><dd>{{ fee.cancel_reason }}</dd></div>{% endif %}
+  </dl>
+  <a class="button{% if balance %} finance-green{% endif %}" href="{% url 'fees:student' fee.enrollment.student_id %}">Open Student Fee Account</a>
+</section>
+{% endblock %}

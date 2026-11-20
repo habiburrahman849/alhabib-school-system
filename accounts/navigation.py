@@ -1,5 +1,10 @@
 from django.urls import reverse
 
+from documents.ui import DOCUMENT_TABS
+
+from finance.ui import TABS as FINANCE_TABS
+from exams.ui import ADMIN_TABS as EXAM_ADMIN_TABS, TEACHER_TABS as EXAM_TEACHER_TABS
+
 from .access import school_role
 
 
@@ -45,8 +50,11 @@ def school_navigation(request):
                 link('Hours Ranking', 'attendance:ranking'),
                 link('Holidays', 'attendance:holidays'),
             ]),
-            ('Fees & Finance', 'wallet', link('Fees & Finance', 'accounts:admin_placeholder', 'finance', phase='Phase 4')),
-            ('Exams & Documents', 'file', link('Exams & Documents', 'accounts:admin_placeholder', 'exams', phase='5–6')),
+            ('Fees & Finance', 'wallet', [link(label, route) for label, route in FINANCE_TABS]),
+            ('Exams & Documents', 'file', [
+                *(link(label, route) for label, route in EXAM_ADMIN_TABS),
+                *(link(label, route) for label, route in DOCUMENT_TABS),
+            ]),
             ('System & Security', 'shield', [
                 link('Users & Roles', 'accounts:users'), link('System Settings', 'accounts:settings'),
                 link('Audit Log', 'accounts:audit_log'), notice,
@@ -58,7 +66,8 @@ def school_navigation(request):
             ('Students', 'users', link('Students', 'students:directory')),
             ('Attendance', 'clock', [link('Check In / Check Out', 'attendance:mine')]),
             ('Academics', 'book', [link('My Classes', 'staff:my_assignments')]),
-            ('Weekly Tests & Marks', 'file', link('Weekly Tests & Marks', 'accounts:teacher_placeholder', 'marks', phase='Phase 5')),
+            ('Weekly Tests & Marks', 'file', [link(label, route) for label, route in EXAM_TEACHER_TABS]),
+            ('Discipline', 'shield', link('Propose Discipline Case', 'documents:propose')),
             ('Notifications', 'bell', notice),
         ]
     else:
@@ -74,6 +83,16 @@ def school_navigation(request):
     section_heads = f'{staff_directory}sections/'
     board_url = reverse('attendance:board')
     board_subpages = tuple(reverse(f'attendance:{key}') for key in ('ranking', 'holidays', 'mine'))
+    fee_home, ledger_home = reverse('fees:collect'), reverse('finance:ledger')
+    fee_subpages = tuple(reverse(route) for _, route in FINANCE_TABS[1:3])
+    ledger_subpages = tuple(reverse(route) for _, route in FINANCE_TABS[4:])
+    category_url = reverse('finance:options', args=['categories'])
+    exams_home = reverse('exams:index')
+    exam_subpages = tuple(reverse(route) for _, route in EXAM_ADMIN_TABS[1:])
+    weekly_home, leaderboard_url = reverse('exams:weekly'), reverse('exams:leaderboard')
+    teacher_marks = reverse('exams:my_marks')
+    documents_home = reverse('documents:index')
+    document_subpages = tuple(reverse(route) for _, route in DOCUMENT_TABS[1:])
     navigation = []
     for label, icon, entries in groups:
         grouped = isinstance(entries, list)
@@ -87,6 +106,20 @@ def school_navigation(request):
             if item['url'] == assignments_url and path.startswith(section_heads):
                 item['active'] = True
             if item['url'] == board_url and path.startswith(board_subpages):
+                item['active'] = False
+            if item['url'] == fee_home and path.startswith(fee_subpages):
+                item['active'] = False
+            if item['url'] == ledger_home and path.startswith((*ledger_subpages, category_url)):
+                item['active'] = False
+            if item['url'] == ledger_subpages[0] and path.startswith(category_url):
+                item['active'] = True
+            if item['url'] == exams_home and path.startswith(exam_subpages):
+                item['active'] = False
+            if item['url'] == weekly_home and path.startswith(leaderboard_url):
+                item['active'] = False
+            if item['url'] == teacher_marks and path.startswith(f'{exams_home}marks/'):
+                item['active'] = True
+            if item['url'] == documents_home and path.startswith(document_subpages):
                 item['active'] = False
         navigation.append((label, icon, items, grouped, any(item['active'] for item in items)))
     for tab in system_tabs + dashboard_tabs:

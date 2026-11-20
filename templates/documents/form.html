@@ -1,0 +1,9 @@
+{% extends "documents/base.html" %}
+{% block content %}
+{% include "documents/heading.html" %}
+<form class="panel form-panel" method="post"{% if placement %} data-promotion-placement{% endif %}>
+  {% csrf_token %}{% include "school/fields.html" %}
+  <div class="form-actions"><button class="button doc-green" type="submit">{{ submit_label }}</button>
+    <a class="button button-cancel" href="{{ back_url }}">Cancel</a></div>
+</form>
+{% endblock %}

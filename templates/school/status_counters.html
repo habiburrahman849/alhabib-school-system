@@ -1,0 +1,6 @@
+<nav class="directory-pills" aria-label="{{ title }}" data-layout-group="{{ layout_group }}">
+  {% for label, value, count in counters %}
+    <a class="status-counter" href="{{ base }}{% if value %}?status={{ value|urlencode }}{% endif %}" data-layout-id="active-tab-pill"
+       {% if selected == value or not selected and not value %}aria-current="page"{% endif %}>{{ label }} <strong>{{ count }}</strong></a>
+  {% endfor %}
+</nav>

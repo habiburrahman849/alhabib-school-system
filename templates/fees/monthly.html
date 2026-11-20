@@ -1,0 +1,37 @@
+{% extends "finance/base.html" %}
+{% load portal_ui %}
+{% block content %}
+{% include "finance/heading.html" %}
+<section class="panel finance-panel">
+  <h2>Generate monthly invoices</h2>
+  <p class="muted">Uses the current academic year and the recurring fee structures for each class.</p>
+  <form method="post" class="finance-tools">
+    {% csrf_token %}{{ generator.non_field_errors }}
+    <div class="field">{{ generator.month.label_tag }}{{ generator.month }}{{ generator.month.errors }}</div>
+    <button class="button finance-green" type="submit">Generate Monthly Invoices</button>
+  </form>
+</section>
+<section class="panel finance-panel finance-block">
+  <h2>Dues / Defaulters List</h2>
+  {% dues_status_counters request.user as counters %}
+  {% url 'fees:monthly' as path %}
+  {% include "school/status_counters.html" with counters=counters title="Dues statuses" layout_group="fee-status" base=path selected=filters.cleaned_data.status %}
+  <div class="data-table-toolbar">
+    {% if due_rows %}{% include "school/table_search.html" with table_id="dues-table" %}{% endif %}
+    <form class="finance-tools" method="get">{% include "finance/filter_fields.html" %}</form>
+    {% if due_rows %}{% include "school/table_exports.html" with table_id="dues-table" %}{% endif %}
+  </div>
+  <div class="table-scroll"><table id="dues-table" aria-label="Outstanding dues">
+    <thead><tr><th scope="col">Student</th><th scope="col">Class / section</th><th scope="col">Invoice</th><th scope="col">Due date</th><th scope="col">Status</th><th scope="col">Balance (PKR)</th><th class="actions-column" scope="col">Actions</th></tr></thead>
+    <tbody>{% for fee, status in due_rows %}
+      <tr><th scope="row"><a class="finance-link" href="{% url 'fees:student' fee.enrollment.student_id %}">{{ fee.enrollment.student.full_name }}</a>
+            <small class="subline">{{ fee.enrollment.student.registration_no }}</small></th>
+        <td>{{ fee.enrollment.school_class }} / {{ fee.enrollment.section.section_name }}</td>
+        <td>{{ fee.fee_head }}<small class="subline">{{ fee.month_year|date:"F Y" }}</small></td>
+        <td>{{ fee.due_date|date:"d M Y" }}</td><td>{% include "fees/status.html" %}</td><td>{{ fee.balance }}</td>
+        <td><div class="row-actions">{% url 'fees:invoice' fee.pk as view %}{% include "school/row_action.html" with href=view label="View invoice" action="view" icon="eye" %}</div></td></tr>
+    {% empty %}<tr><td class="empty-state" colspan="7">No outstanding invoices match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "school/pagination.html" %}
+</section>
+{% endblock %}
