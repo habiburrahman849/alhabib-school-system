@@ -1,0 +1,12 @@
+{% extends "school/base.html" %}
+{% block content %}
+<section class="panel"><h1>{{ report.title }}</h1>
+<form method="get">{{ form.as_p }}<button type="submit">Preview</button><button name="output" value="excel">Excel</button><button name="output" value="print">Print view</button></form>
+<form method="post" action="{% url 'reports:save_template' report.key %}">{% csrf_token %}
+{% for field in form %}<input type="hidden" name="{{ field.name }}" value="{{ field.value|default_if_none:'' }}">{% endfor %}
+<button type="submit">Save filters</button></form>
+{% if output == 'print' %}<button type="button" onclick="window.print()">Print</button>{% endif %}
+<div class="table-scroll"><table><thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value|default_if_none:'' }}</td>{% endfor %}</tr>{% empty %}<tr><td>No results.</td></tr>{% endfor %}</tbody></table></div>
+{% include 'school/pagination.html' %}</section>
+{% endblock %}

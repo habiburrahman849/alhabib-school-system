@@ -20,6 +20,7 @@ from .audit import record_event, snapshot
 from .defaults import SYSTEM_DEFAULTS
 from .forms import LoginForm, ResetPasswordForm, SchoolPasswordChangeForm, SchoolUserForm, SettingForm
 from .models import AuditLog, Notification, SystemSettings, UserProfile
+from .selectors import accountant_dashboard_data, principal_dashboard_data, teacher_dashboard_data
 
 
 LOGIN_LIMIT = 5
@@ -118,29 +119,33 @@ def overview(request, page_title, stats, next_steps, dashboard_name, **details):
 @admin_required
 def principal(request):
     current_year = AcademicYear.objects.filter(is_current=True).first()
+    details = principal_dashboard_data(current_year)
     return overview(request, 'Principal Overview', [
-        ('Current academic year', current_year.year_name if current_year else 'Not set'),
-        ('Active classes', SchoolClass.objects.filter(is_active=True).count()),
+        ('Active students', details['active_students']),
+        ('Active staff', details['active_staff']),
         ('Active sections', Section.objects.filter(is_active=True, school_class__is_active=True).count()),
-        ('Active subjects', Subject.objects.filter(is_active=True).count()),
+        ('Proposed discipline cases', details['proposed_count']),
     ], [
         ('Academic Years', 'Manage the school calendar.', reverse('academics:list', args=['years'])),
         ('Users & Roles', 'Create accounts and manage access.', reverse('accounts:users')),
         ('Audit Log', 'Review recent activity.', reverse('accounts:audit_log')),
-    ], 'principal')
+    ], 'principal', **details)
 
 
 @admin_required
 def accountant(request):
-    settings = SystemSettings.objects.in_bulk()
+    details = accountant_dashboard_data()
     stats = [
-        (SYSTEM_DEFAULTS[key][1], settings[key].setting_value if key in settings else 'Not set')
-        for key in ('CardFee', 'CertificateFee', 'LateFinePerDay')
+        ('Collected today', f'PKR {details["today_collected"]:,.2f}'),
+        ('Collected this month', f'PKR {details["monthly_collected"]:,.2f}'),
+        ('Overdue students', details['overdue_count']),
+        ('Overdue amount', f'PKR {details["overdue_total"]:,.2f}'),
     ]
+    stats.append(('Outstanding fees', f'PKR {details["outstanding_total"]:,.2f}'))
     return overview(request, 'Accountant Overview', stats, [
         ('System Settings', 'Review fees and school policies.', reverse('accounts:settings')),
         ('Fees & Finance', 'Review cash and bank activity.', reverse('finance:ledger')),
-    ], 'accountant')
+    ], 'accountant', **details)
 
 
 @teacher_required
@@ -150,15 +155,20 @@ def teacher_dashboard(request):
     current_year = AcademicYear.objects.filter(is_current=True).first()
     attendance = teacher_attendance_context(request.user)
     attendance['attendance_entries'] = attendance.pop('teacher_history')[:5]
+    details = teacher_dashboard_data(attendance['teacher_record'], current_year)
     return overview(request, 'My Dashboard', [
         ('Current academic year', current_year.year_name if current_year else 'Not set'),
         ('Unread notifications', request.user.notifications.filter(is_read=False).count()),
+        ('Assigned subjects this session', details['assignment_count']),
+        ('Weekly tests due this session', details['tests_due']),
+        ('Marks pending', details['marks_pending']),
+        ('Monthly teacher rank', details['teacher_rank'].rank if details['teacher_rank'] else 'Not calculated'),
     ], [
         ('Attendance', 'Check In / Check Out', reverse('attendance:mine')),
         ('Academics', 'My Classes', reverse('staff:my_assignments')),
         ('Weekly Tests & Marks', 'Enter marks for your assigned classes.', reverse('exams:my_marks')),
         ('Notifications', 'Read your school announcements.', reverse('accounts:notifications')),
-    ], 'teacher', **attendance)
+    ], 'teacher', **attendance, **details)
 
 
 @admin_required

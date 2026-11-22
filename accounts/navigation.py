@@ -56,6 +56,8 @@ def school_navigation(request):
                 *(link(label, route) for label, route in EXAM_ADMIN_TABS),
                 *(link(label, route) for label, route in DOCUMENT_TABS),
             ]),
+            ('Reports', 'file', [link('Report Viewer', 'reports:index'),
+                                 link('Multi-Year Charts', 'report_charts')]),
             ('System & Security', 'shield', [
                 link('Users & Roles', 'accounts:users'), link('System Settings', 'accounts:settings'),
                 link('Audit Log', 'accounts:audit_log'), notice,

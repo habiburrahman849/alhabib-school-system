@@ -1,0 +1,18 @@
+{% extends 'school/base.html' %}
+{% load static %}
+{% block content %}
+<div class="page-heading"><h1>Multi-Year Comparisons</h1></div>
+<p>Pass rates use finalized result records; fee collections use non-cancelled receipt allocations by invoice year. Average hours are annual recorded hours per teacher with attendance hours.</p>
+<div class="panel" id="pass-chart"></div>
+<div class="panel" id="fee-chart"></div>
+<div class="panel" id="hours-chart"></div>
+{{ charts|json_script:'comparison-data' }}
+<script src="{% static 'js/plotly.min.js' %}"></script>
+<script>
+  const data = JSON.parse(document.getElementById('comparison-data').textContent);
+  const config = {responsive: true, displaylogo: false};
+  Plotly.newPlot('pass-chart', Object.entries(data.classes).map(([name, values]) => ({x: data.years, y: values, name, type: 'bar'})), {title: 'Pass % per Class per Year', barmode: 'group', yaxis: {title: 'Pass %', range: [0, 100]}}, config);
+  Plotly.newPlot('fee-chart', [{x: data.years, y: data.collections, type: 'bar'}], {title: 'Fee Collection per Year'}, config);
+  Plotly.newPlot('hours-chart', [{x: data.years, y: data.hours, type: 'bar'}], {title: 'Average Teacher Hours per Year'}, config);
+</script>
+{% endblock %}

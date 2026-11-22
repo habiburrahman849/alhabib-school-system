@@ -1,0 +1,74 @@
+{% if dashboard_name == 'principal' %}
+<section class="dashboard-section"><h2>Today's staff attendance</h2><div class="panel">
+  <p>Present (including late): {{ attendance_counts.present }} / {{ attendance_total }} eligible staff; late: {{ attendance_counts.late }}; recorded absent: {{ attendance_counts.absent }}.</p>
+  <p>Student attendance is not available.</p>
+  <h3>9 AM teacher alert: recorded absent or no attendance record</h3>
+  {% if alert_enabled %}<ul>{% for teacher in missing_teachers %}<li>{{ teacher }}</li>{% empty %}<li>No absent or unrecorded teachers.</li>{% endfor %}</ul>{% else %}<p>Available after 9 AM on working days.</p>{% endif %}
+</div></section>
+<section class="dashboard-section"><h2>Proposed discipline cases</h2><div class="panel table-scroll"><table>
+  <thead><tr><th>Student</th><th>Date</th><th>Description</th></tr></thead>
+  <tbody>{% for case in proposed_cases %}<tr><td>{{ case.enrollment.student }}</td><td>{{ case.case_date }}</td><td>{{ case.description }}</td></tr>{% empty %}<tr><td colspan="3">No proposed cases.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<section class="dashboard-section"><h2>Class performance trend</h2><div class="panel table-scroll"><table>
+  <thead><tr><th>Exam</th><th>End date</th><th>Class</th><th>Average percentage</th><th>Results</th></tr></thead>
+  <tbody>{% for row in performance_trend %}<tr><td>{{ row.exam__name }}</td><td>{{ row.exam__end_date }}</td><td>{{ row.enrollment__school_class__class_name }}</td><td>{{ row.average|floatformat:2 }}%</td><td>{{ row.students }}</td></tr>{% empty %}<tr><td colspan="5">No finalized results for this session.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<section class="dashboard-section">
+  <h2>Upcoming and ongoing exams</h2>
+  <div class="panel table-scroll"><table>
+    <thead><tr><th scope="col">Exam</th><th scope="col">Start</th><th scope="col">End</th></tr></thead>
+    <tbody>{% for exam in upcoming_exams %}<tr><th scope="row">{{ exam.name }}</th><td>{{ exam.start_date }}</td><td>{{ exam.end_date }}</td></tr>
+    {% empty %}<tr><td colspan="3">No upcoming or ongoing exams for the current session.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% elif dashboard_name == 'accountant' %}
+<section class="dashboard-section"><h2>Monthly collection and payroll</h2><div class="panel">
+  <p>Target vs. actual (current-month invoices): <span data-private-amount><span>{{ monthly_billed }}</span></span> billed; <span data-private-amount><span>{{ monthly_invoice_paid }}</span></span> paid. No collection target is configured; net invoiced fees are used as the target.</p>
+  <p>Payroll: {{ payroll_paid }} paid records this month; {{ payroll_total }} currently eligible active staff. Paid records may include former staff.</p>
+</div></section>
+<section class="dashboard-section"><h2>Bank balances</h2><div class="panel table-scroll"><table>
+  <thead><tr><th>Bank account</th><th>Balance</th></tr></thead>
+  <tbody>{% for bank in bank_balances %}<tr><td>{{ bank }}</td><td data-private-amount><span>{{ bank.balance }}</span></td></tr>{% empty %}<tr><td colspan="2">No bank accounts.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<section class="dashboard-section">
+  <h2>Overdue invoices</h2>
+  <div class="panel table-scroll"><table>
+    <thead><tr><th scope="col">Student</th><th scope="col">Fee</th><th scope="col">Due</th><th scope="col">Balance</th></tr></thead>
+    <tbody>{% for invoice in overdue_invoices %}<tr><th scope="row">{{ invoice.enrollment.student }}</th><td>{{ invoice.fee_head }}</td><td>{{ invoice.due_date }}</td><td data-private-amount><span>{{ invoice.balance }}</span></td></tr>
+    {% empty %}<tr><td colspan="4">No overdue invoices.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="dashboard-section">
+  <h2>Recent receipts</h2>
+  <div class="panel table-scroll"><table>
+    <thead><tr><th scope="col">Receipt</th><th scope="col">Student</th><th scope="col">Date</th><th scope="col">Amount</th></tr></thead>
+    <tbody>{% for receipt in recent_receipts %}<tr><th scope="row">{{ receipt.receipt_no }}</th><td>{{ receipt.student }}</td><td>{{ receipt.receipt_date }}</td><td data-private-amount><span>{{ receipt.total_amount }}</span></td></tr>
+    {% empty %}<tr><td colspan="4">No receipts yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="dashboard-section">
+  <h2>Recent expenses</h2>
+  <div class="panel table-scroll"><table>
+    <thead><tr><th scope="col">Category</th><th scope="col">Date</th><th scope="col">Amount</th></tr></thead>
+    <tbody>{% for expense in recent_expenses %}<tr><th scope="row">{{ expense.category }}</th><td>{{ expense.expense_date }}</td><td data-private-amount><span>{{ expense.amount }}</span></td></tr>
+    {% empty %}<tr><td colspan="3">No expenses yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% elif dashboard_name == 'teacher' %}
+<section class="dashboard-section"><h2>Today's timetable</h2><div class="panel table-scroll"><table>
+  <thead><tr><th>Time</th><th>Class / section</th><th>Subject</th></tr></thead>
+  <tbody>{% for slot in today_timetable %}<tr><td>{{ slot.period.start_time }} – {{ slot.period.end_time }}</td><td>{{ slot.school_class }} / {{ slot.section.section_name }}</td><td>{{ slot.subject }}</td></tr>{% empty %}<tr><td colspan="3">No timetable slots today.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<section class="dashboard-section"><h2>Class top 3: finalized results</h2><div class="panel table-scroll"><table>
+  <thead><tr><th>Exam</th><th>Class / section</th><th>Rank in section</th><th>Student</th><th>Percentage</th></tr></thead>
+  <tbody>{% for result in class_leaders %}<tr><td>{{ result.exam }}</td><td>{{ result.enrollment.school_class }} / {{ result.enrollment.section.section_name }}</td><td>{{ result.section_rank }}</td><td>{{ result.enrollment.student }}</td><td>{{ result.percentage }}%</td></tr>{% empty %}<tr><td colspan="5">No finalized results for assigned sections.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<section class="dashboard-section">
+  <h2>Recent weekly tests in this session</h2>
+  <div class="panel table-scroll"><table>
+    <thead><tr><th scope="col">Class / section</th><th scope="col">Subject</th><th scope="col">Due</th><th scope="col">Status</th></tr></thead>
+    <tbody>{% for test in weekly_tests %}<tr><th scope="row">{{ test.school_class }} / {{ test.section.section_name }}</th><td>{{ test.subject }}</td><td>{{ test.due_date }}</td><td>{{ test.get_status_display }}</td></tr>
+    {% empty %}<tr><td colspan="4">No weekly tests for this session.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}

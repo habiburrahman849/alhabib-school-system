@@ -213,3 +213,18 @@ Set-Location D:\School
 ```
 
 Under **Academics → Timetable**, configure periods and assign lessons using teacher assignments. The database prevents teacher and class clashes. Teachers can view their own timetable under **My Timetable**.
+
+## Phases 8 and 9 reports and dashboards
+
+With PostgreSQL running, use PowerShell in the project directory:
+
+```powershell
+Set-Location D:\School
+.\.venv\Scripts\python.exe -m pip install openpyxl
+.\.venv\Scripts\python.exe manage.py makemigrations
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py test
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+The report engine also requires `pandas`. Reports and comparison charts are available to administrators under **Reports**. Plotly is bundled locally for offline use.

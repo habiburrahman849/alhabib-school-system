@@ -1,0 +1,10 @@
+{% extends "school/base.html" %}
+{% block content %}
+<section class="panel"><h1>Reports</h1><ul>
+{% for report in reports %}<li><a href="{% url 'reports:report' report.key %}">{{ report.title }}</a></li>{% endfor %}
+</ul><h2>Saved filters</h2><ul>
+{% for item in saved %}<li><a href="{% url 'reports:use_template' item.pk %}">{{ item.report_name }}</a>
+<form method="post" action="{% url 'reports:delete_template' item.pk %}">{% csrf_token %}<button type="submit">Delete</button></form></li>
+{% empty %}<li>No saved filters.</li>{% endfor %}
+</ul></section>
+{% endblock %}
