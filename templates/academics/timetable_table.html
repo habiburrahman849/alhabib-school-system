@@ -1,0 +1,15 @@
+<div class="table-scroll">
+  <table aria-label="Weekly timetable">
+    <thead><tr><th scope="col">Day</th>{% for period in grid.periods %}<th scope="col">Period {{ period.period_no }}{% if period.is_break %} (Break){% endif %}<br>{{ period.start_time|time:'H:i' }}–{{ period.end_time|time:'H:i' }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in grid.rows %}
+      <tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td>
+        {% for slot in cell %}<div>
+          {{ slot.school_class }} / {{ slot.section.section_name }}<br>
+          {{ slot.subject }} · {{ slot.staff }}
+          {% if editable %}<div class="row-actions"><a href="{% url 'academics:timetable_slot_edit' slot.pk %}{% if query_string %}?{{ query_string }}{% endif %}">Edit</a>
+            <form method="post" action="{% url 'academics:timetable_slot_remove' slot.pk %}">{% csrf_token %}<button type="submit">Remove</button></form></div>{% endif %}
+        </div>{% empty %}—{% endfor %}
+      </td>{% endfor %}</tr>
+    {% empty %}<tr><td colspan="100">No timetable available.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>

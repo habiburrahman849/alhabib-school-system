@@ -1,0 +1,10 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading split"><h1>Timetable</h1><div>
+  <a class="button" href="{% url 'academics:timetable_periods' %}">Period setup</a>
+  <a class="button" href="{% url 'academics:timetable_print' %}{% if query_string %}?{{ query_string }}{% endif %}">Print A4</a>
+  <a class="button button-primary" href="{% url 'academics:timetable_slot_create' %}{% if query_string %}?{{ query_string }}{% endif %}">Add slot</a>
+</div></div>
+<form class="panel" method="get">{{ filter_form.as_p }}<button class="button" type="submit">Filter</button> <a href="{% url 'academics:timetable' %}">Clear</a></form>
+<div class="panel">{% include "academics/timetable_table.html" with editable=True %}</div>
+{% endblock %}

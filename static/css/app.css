@@ -166,6 +166,8 @@ h2 { font-size: 1.12rem; }
 .quick-action-icon { width: 26px; height: 26px; border-radius: 50%; }
 .quick-action-icon .icon { width: 15px; height: 15px; }
 .dashboard-section { margin: 0 0 16px; }
+.principal-dashboard .dashboard-section { scroll-margin-top: calc(var(--topbar-height) + 32px); }
+.principal-dashboard .finance-kpi-grid { padding-top: 8px; }
 .dashboard-section-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
 .amount-toggle { font-size: .78rem; min-height: 31px; padding: 4px 8px; }
 .finance-kpi-grid, .operations-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }

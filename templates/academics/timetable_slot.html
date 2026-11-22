@@ -1,0 +1,5 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading"><h1>{{ page_title }}</h1></div>
+<form class="panel form-panel" method="post">{% csrf_token %}<p>Academic year: {{ year|default:'No current year' }}</p>{% include "school/fields.html" %}<button class="button button-primary" type="submit">Save slot</button> <a href="{% url 'academics:timetable' %}{% if query_string %}?{{ query_string }}{% endif %}">Cancel</a></form>
+{% endblock %}

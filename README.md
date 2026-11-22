@@ -199,3 +199,17 @@ Set-Location D:\School\alhabib_school
 4. Teachers use **Discipline → Propose Discipline Case** for their assigned sections. Admins verify, reject, or resolve cases under **Discipline & Fines**. Verification posts an approved positive fine to the student’s fee account once.
 5. In **Promotion Wizard**, choose the year, class, and finalized Final Term exam. A passing result at or above the configured minimum suggests Promoted. The default is 40%. Set up the next academic year and destination sections in Academics before approving. Approval assigns the next available roll number. A Detained student’s next enrollment is in the same class.
 6. Record an exit from the student profile. In **Exit / Migration Log**, open the linked Transfer Certificate or issue one for that exit.
+
+## Phase 7 periods and timetable
+
+From PowerShell in the project directory, with PostgreSQL running and a database user allowed to create test databases:
+
+```powershell
+Set-Location D:\School
+.\.venv\Scripts\python.exe manage.py makemigrations
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py test
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+Under **Academics → Timetable**, configure periods and assign lessons using teacher assignments. The database prevents teacher and class clashes. Teachers can view their own timetable under **My Timetable**.

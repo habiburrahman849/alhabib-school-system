@@ -111,3 +111,39 @@ class ClassSubject(models.Model):
 
     def __str__(self):
         return f"{self.school_class.class_name} - {self.subject.subject_name} ({self.academic_year.year_name})"
+
+
+class Period(models.Model):
+    period_no = models.PositiveIntegerField(primary_key=True)
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    is_break = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['period_no']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(start_time__lt=models.F('end_time')),
+                                   name='academics_period_valid_time'),
+        ]
+
+    def __str__(self):
+        return str(self.period_no)
+
+
+class Timetable(models.Model):
+    academic_year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT)
+    school_class = models.ForeignKey(SchoolClass, on_delete=models.PROTECT)
+    section = models.ForeignKey(Section, on_delete=models.PROTECT)
+    subject = models.ForeignKey(Subject, on_delete=models.PROTECT)
+    staff = models.ForeignKey('staff.Staff', on_delete=models.PROTECT)
+    period = models.ForeignKey(Period, on_delete=models.PROTECT)
+    day_of_week = models.PositiveSmallIntegerField()
+
+    class Meta:
+        unique_together = (
+            ('academic_year', 'staff', 'day_of_week', 'period'),
+            ('academic_year', 'school_class', 'section', 'day_of_week', 'period'),
+        )
+        constraints = [
+            models.CheckConstraint(condition=models.Q(day_of_week__lte=5), name='academics_timetable_valid_day'),
+        ]

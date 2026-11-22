@@ -1,0 +1,10 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading"><h1>My Timetable</h1></div>
+{% if not staff %}<div class="panel">Your account is not linked to a teacher record.</div>{% else %}
+<h2>Today</h2><div class="panel">{% for row in grid.rows %}{% if row.day == today %}
+  {% for cell in row.cells %}{% for slot in cell %}<p>Period {{ slot.period }}: {{ slot.school_class }} / {{ slot.section.section_name }} · {{ slot.subject }}</p>{% endfor %}{% endfor %}
+{% endif %}{% endfor %}</div>
+<h2>Week</h2><div class="panel">{% include "academics/timetable_table.html" %}</div>
+{% endif %}
+{% endblock %}

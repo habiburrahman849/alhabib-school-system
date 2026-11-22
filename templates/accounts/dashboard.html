@@ -5,7 +5,7 @@
 {% endblock %}
 {% block content %}
 {% dashboard_display as display %}
-<div class="portal-dashboard"{% if display.finance %} data-amount-dashboard="{{ request.user.pk }}"{% endif %}>
+<div class="portal-dashboard{% if dashboard_name == 'principal' %} principal-dashboard{% endif %}"{% if display.finance %} data-amount-dashboard="{{ request.user.pk }}"{% endif %}>
 {% include "accounts/dashboard_hero.html" %}
 <nav class="dashboard-quick" aria-label="Quick actions">
   {% for label, url, icon, tone in display.actions %}

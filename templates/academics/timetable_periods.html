@@ -1,0 +1,23 @@
+{% extends "school/base.html" %}
+{% block content %}
+<div class="page-heading"><h1>Period setup</h1></div>
+<form class="panel form-panel" method="post">{% csrf_token %}{% include "school/fields.html" %}<button class="button button-primary" type="submit">Save period</button> <a href="{% url 'academics:timetable' %}">Back to timetable</a></form>
+<div class="panel"><table><thead><tr><th>Period</th><th>Time</th><th>Order</th><th>Actions</th></tr></thead><tbody>
+{% for period in periods %}<tr><td>{{ period.period_no }}{% if period.is_break %} (Break){% endif %}</td><td>{{ period.start_time|time:'H:i' }}–{{ period.end_time|time:'H:i' }}</td><td>{{ period.period_no }}</td><td><a href="{% url 'academics:timetable_period_edit' period.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="4">No periods configured.</td></tr>{% endfor %}
+</tbody></table></div>
+<script>
+  (function () {
+    const start = document.getElementById('id_start_time');
+    const end = document.getElementById('id_end_time');
+    const duration = {{ period_minutes }};
+    function updateEnd() {
+      if (!start.value) return;
+      const parts = start.value.split(':').map(Number);
+      const minutes = parts[0] * 60 + parts[1] + duration;
+      end.value = minutes < 1440 ? String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0') : '';
+    }
+    start.addEventListener('change', updateEnd);
+    if (start.value && !end.value) updateEnd();
+  }());
+</script>
+{% endblock %}
